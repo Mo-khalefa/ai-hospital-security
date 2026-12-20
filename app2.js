@@ -662,7 +662,7 @@
     var KEY = ["أ", "ب", "ج", "د"];
     root.innerHTML = '<section class="pad">' +
       '<div class="card quiz-top"><div class="row-between"><span class="muted">سؤال ' + ar(q.i + 1) + " من " + ar(QUIZ.length) + "</span>" +
-      '<span class="muted">أفضل نتيجة: ' + (state.best ? ar(state.best) + "/" + ar(QUIZ.length) : "—") + "</span></div>" +
+      '<span class="muted">أفضل نتيجة: ' + (state.best ? ar(state.best) + " من " + ar(QUIZ.length) : "—") + "</span></div>" +
       '<div class="bar"><span style="width:' + Math.round((q.i / QUIZ.length) * 100) + '%"></span></div></div>' +
       '<div class="card"><p class="q-text">' + esc(Q.q) + "</p>" +
       '<div class="opts" id="opts">' + Q.opts.map(function (o, k) {

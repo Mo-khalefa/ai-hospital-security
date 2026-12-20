@@ -275,6 +275,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     render();
     startDueWatcher();
+    if (MK.refreshProfileBtn) MK.refreshProfileBtn();
     var sp = document.getElementById("splash");
     setTimeout(function () {
       if (sp) {
@@ -453,7 +454,7 @@
         '<span class="dept-txt"><b>' + MK.esc(d.name) + "</b><small>" + MK.ar(n) + " نقطة" +
         (highLeft ? ' · <span class="hi-dot"></span>' + MK.ar(highLeft) + " خطورة عالية" : "") +
         (d.custom ? " · مضافة منك" : "") + "</small></span>" +
-        '<span class="dept-prog' + (full ? " full" : "") + '">' + MK.ar(c) + "/" + MK.ar(n) + "</span>" +
+        '<span class="dept-prog' + (full ? " full" : "") + '">' + MK.ar(c) + " من " + MK.ar(n) + "</span>" +
         '<span class="big-arrow">›</span></button>';
     }).join("");
 
@@ -535,7 +536,7 @@
     }).join("");
     var c2 = cur ? d.points.filter(function (p) { return cur.checks["MKAI-" + p.id.toUpperCase()]; }).length : 0;
     root.innerHTML = '<section class="pad">' +
-      '<div class="card"><div class="row-between"><h2>' + MK.esc(d.name) + '</h2><span class="pill">' + MK.ar(c2) + "/" + MK.ar(d.points.length) + "</span></div>" +
+      '<div class="card"><div class="row-between"><h2>' + MK.esc(d.name) + '</h2><span class="pill">' + MK.ar(c2) + " من " + MK.ar(d.points.length) + "</span></div>" +
       '<div class="bar"><span style="width:' + Math.round((c2 / d.points.length) * 100) + '%"></span></div>' +
       (cur ? "" : '<p class="warn">لسه مفيش جولة مفتوحة — اضغط «ابدأ الجولة» من شاشة الجولة الأول.</p>') + "</div>" +
       '<div class="point-group">' + rows + "</div></section>";

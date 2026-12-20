@@ -394,10 +394,10 @@ textarea.input{resize:vertical;line-height:1.6}
 @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .hello{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
-.dash{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
-.stat-card span{font-size:12.5px;color:var(--muted)}
-.stat-card b{font-size:27px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px 10px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+.stat-card span{font-size:11.5px;color:var(--muted);line-height:1.35}
+.stat-card b{font-size:24px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
 .stat-card b.txt{font-size:15px;line-height:1.45}
 .stat-card.wide{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between}
 .btn-xl{min-height:60px;font-size:18px;border-radius:16px}
