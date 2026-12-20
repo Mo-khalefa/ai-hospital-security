@@ -36,7 +36,7 @@
   --shadow-sm:0 4px 16px rgba(0,0,0,.3);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{
   margin:0;
   font-family:"Cairo","Segoe UI","Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
@@ -265,6 +265,7 @@ main{max-width:var(--max);margin:0 auto;padding:0 max(14px,env(safe-area-inset-l
 /* ---------- charts ---------- */
 .chart-grid{display:grid;gap:14px}
 .chart-card{
+  min-width:0;
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
   padding:18px 16px 14px;box-shadow:var(--shadow-sm);
 }
@@ -272,10 +273,10 @@ main{max-width:var(--max);margin:0 auto;padding:0 max(14px,env(safe-area-inset-l
 .chart-head h3{font-size:16px}
 .chart-head .en{font-size:11.5px;font-weight:700;color:var(--muted);direction:ltr}
 .chart-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
-.chart-body{margin-top:14px;position:relative}
+.chart-body{margin-top:14px;position:relative;min-width:0}
 .chart-src{font-size:11.5px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 
-.linechart{display:block;width:100%;height:auto;overflow:visible}
+.linechart{display:block;width:100%;max-width:100%;height:auto;overflow:visible}
 .linechart .grid{stroke:var(--line);stroke-width:1}
 .linechart .axis-txt{fill:var(--muted);font-size:9.5px;font-weight:600;font-family:inherit}
 .linechart .x-txt{fill:var(--muted);font-size:10px;font-weight:700;font-family:inherit}
@@ -288,8 +289,8 @@ main{max-width:var(--max);margin:0 auto;padding:0 max(14px,env(safe-area-inset-l
 .in .linechart .area{opacity:1}
 .in .linechart .dot,.in .linechart .val{opacity:1}
 
-.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:190px;padding-top:18px}
-.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;cursor:pointer}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:190px;padding-top:18px}
+.bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;cursor:pointer}
 .bar-val{font-size:12px;font-weight:800;color:var(--text);transition:color .2s}
 .bar{
   width:100%;max-width:54px;border-radius:8px 8px 4px 4px;
@@ -302,8 +303,8 @@ main{max-width:var(--max);margin:0 auto;padding:0 max(14px,env(safe-area-inset-l
 .bar-col:nth-child(4) .bar{background:linear-gradient(180deg,#e5c046,#c9a226)}
 .bar-col:nth-child(5) .bar{background:linear-gradient(180deg,#5fb6d8,#3f92b6)}
 .bar-col.picked .bar-val{color:var(--brand)}
-.bar-lbl{font-size:11.5px;font-weight:700;text-align:center;color:var(--text);line-height:1.35;min-height:2.7em}
-.bar-en{font-size:10px;color:var(--muted);direction:ltr;text-align:center;font-weight:600}
+.bar-lbl{font-size:11px;font-weight:700;text-align:center;color:var(--text);line-height:1.3;min-height:2.7em;overflow-wrap:anywhere}
+.bar-en{font-size:9.5px;color:var(--muted);direction:ltr;text-align:center;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .bars-foot{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
 
 /* ---------- quiz ---------- */
