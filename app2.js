@@ -608,7 +608,7 @@
       "</ol></div>" +
 
       '<div class="card"><div class="row-between"><h3>' + ico("lock") + " الوضع المتزامن بين الأجهزة</h3><span class=\"mini-tag t-high\">مش مفعّل</span></div>" +
-      '<p class="muted">لو المستشفى طلبت إن الفريق يشوف نفس الجولات والحوادث على أجهزة مختلفة، ده محتاج البنية دي:</p>' +
+      '<p class="muted">إدارة المنشأة موافقة مبدئيًا على النسخة المتزامنة. الخطوة الجاية: سيرفر وحسابات وصلاحيات — وده محتاج البنية دي:</p>' +
       '<ol class="steps">' +
       "<li>سيرفر وقاعدة بيانات (استضافة معتمدة من IT المستشفى).</li>" +
       "<li>حسابات وصلاحيات: مين يشوف حوادث مين، ومين يعتمد التقرير.</li>" +
@@ -618,7 +618,8 @@
       "<li>الربط بأنظمة المنشأة (نظام الحوادث/الأمن) لو اتقرر — بيحتاج وصول رسمي وتكامل معتمد.</li>" +
       "<li>تجربة محدودة في قسم واحد قبل التعميم.</li>" +
       "</ol>" +
-      '<p class="warn-line">الوضع ده مش شغال في التطبيق دلوقتي. البنية الحالية بتحفظ معرّف المستشفى ومعرّف البروفايل على كل سجل، عشان المزامنة تبقى أسهل لما تتعمل بموافقة.</p></div>' +
+      '<p class="warn-line">الوضع ده مش مفعّل في التطبيق دلوقتي — مفيش أي اتصال بأي سيرفر. البنية الحالية بتحفظ hospital_id و profile_id و updated_at على كل سجل، وطبقة البيانات (DataService) جاهزة بواجهة get/save/merge، عشان الربط يبقى خطوة واحدة لما السيرفر يجهز.</p>' +
+      '<button class="btn btn-ghost2 btn-block" id="goLogin" type="button">' + ico("lock") + " تسجيل الدخول (قريبًا)</button></div>" +
 
       '<div class="card"><h3>' + ico("copy") + " ملف المتطلبات</h3>" +
       '<p class="muted">نص جاهز تقدمه لإدارة المستشفى: إيه التطبيق، إيه البيانات اللي بيخزّنها، وإيه المطلوب موافقة عليه.</p>' +
@@ -627,8 +628,26 @@
       '<p class="tiny-note">' + esc(DISCLAIMER) + "</p>" +
       "</section>";
 
+    root.querySelector("#goLogin").onclick = function () { MK.go("login"); };
     root.querySelector("#reqCopy").onclick = function () { MK.copy(requirementsText(), "ملف المتطلبات اتنسخ"); };
     root.querySelector("#reqShare").onclick = function () { MK.share("ملف المتطلبات", requirementsText()); };
+  };
+
+  /* ---------------- تسجيل الدخول (قريبًا) ---------------- */
+  MK.views.login = function (root) {
+    var c = window.DataService ? DataService.remoteContract() : { status: "not_configured", endpoints: [], tables: [] };
+    root.innerHTML = '<section class="pad">' +
+      '<div class="card soft"><h2>تسجيل الدخول</h2><p>الحسابات هتكون للمزامنة بين أجهزة الفريق. لسه مش مفعّلة — التطبيق دلوقتي شغال محلي بالكامل.</p></div>' +
+      '<div class="card"><label class="lbl">البريد الإلكتروني</label>' +
+      '<input class="input" type="email" placeholder="name@hospital.example" disabled>' +
+      '<label class="lbl">كلمة السر</label>' +
+      '<input class="input" type="password" placeholder="••••••••" disabled>' +
+      '<button class="btn btn-primary btn-block" type="button" disabled style="opacity:.55">قريبًا</button>' +
+      '<p class="tiny-note">مفيش أي مفتاح أو خدمة خارجية متصلة بالتطبيق. أول ما السيرفر يجهز بموافقة المنشأة، هيتفعّل التسجيل والمزامنة من هنا.</p></div>' +
+      '<div class="card"><h3>' + ico("info") + " العقد الجاهز للربط</h3>" +
+      '<p class="muted">واجهة الخدمة في التطبيق: get / save / merge لكل نوع سجل (جولات، حوادث) بمفاتيح hospital_id و profile_id.</p>' +
+      '<p class="tiny-note" style="direction:ltr;text-align:left">' + esc(c.endpoints.join(" · ")) + "</p></div>" +
+      "</section>";
   };
 
   /* ---------------- التدريب ---------------- */

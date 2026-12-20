@@ -236,6 +236,7 @@
     analytics: { title: "تحليل الحوادث", back: "home" },
     settings: { title: "إعدادات", back: "home" },
     multi: { title: "التشغيل في أكتر من مستشفى", back: "settings" },
+    login: { title: "تسجيل الدخول", back: "multi" },
     training: { title: "تدريب", nav: "training" }
   };
 
@@ -500,8 +501,10 @@
     body.querySelector("#saveRound").onclick = function () {
       state.rounds.push({
         id: uid("r"),
-        hospitalId: MK.activeHospital().id,
-        profileId: MK.activeProfile().id,
+        hospital_id: MK.activeHospital().id,
+        profile_id: MK.activeProfile().id,
+        created_at: cur.startedAt,
+        updated_at: new Date().toISOString(),
         startedAt: cur.startedAt,
         endedAt: new Date().toISOString(),
         passed: Object.keys(cur.checks),
@@ -866,7 +869,7 @@
       function done() {
         state.incidents.push({
           id: id, type: type, dept: root.querySelector("#fDept").value,
-          hospitalId: MK.activeHospital().id, profileId: MK.activeProfile().id,
+          hospital_id: MK.activeHospital().id, profile_id: MK.activeProfile().id,
           place: root.querySelector("#fPlace").value.trim(),
           severity: sev, desc: desc, at: at,
           created: new Date().toISOString(), audioId: audioId
