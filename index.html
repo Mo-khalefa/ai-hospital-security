@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>تأمين المنشآت الطبية — Mo Khalefa Ai</title>
+<title>The Shield Ai — الدرع | تأمين المنشآت الطبية</title>
 <meta name="description" content="تطبيق تنظيمي لجولات الأمن والسلامة في المنشآت الطبية: جولات بنقاط تفتيش بكود QR، تسجيل حوادث وبلاغات جاهزة، إجراءات سريعة لكل نوع خطر، ملخص العرض والرسوم البيانية، وتدريب قصير. يعمل أوفلاين والبيانات على جهازك فقط.">
-<meta name="theme-color" content="#0d6f79">
+<meta name="theme-color" content="#0b1b2b">
 <meta name="author" content="Mo Khalefa Ai">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="تأمين المنشآت">
+<meta name="apple-mobile-web-app-title" content="The Shield Ai">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mo Khalefa Ai">
-<meta property="og:title" content="تأمين المنشآت الطبية — Mo Khalefa Ai">
+<meta property="og:title" content="The Shield Ai — الدرع">
 <meta property="og:description" content="جولات بنقاط تفتيش، تسجيل حوادث وبلاغات جاهزة، إجراءات سريعة، وملخص العرض — يعمل أوفلاين.">
 <meta property="og:image" content="og.png">
 <meta property="og:locale" content="ar_EG">
@@ -22,9 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <script>
-try{var t=localStorage.getItem("mkai.theme");if(t==="dark"||(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}
+try{var t=localStorage.getItem("mkai.theme");if(t!=="light")document.documentElement.setAttribute("data-theme","dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}
 </script>
 </head>
 <body>
@@ -33,7 +33,7 @@ try{var t=localStorage.getItem("mkai.theme");if(t==="dark"||(!t&&window.matchMed
   <button class="icon-btn" id="backBtn" type="button" aria-label="رجوع" style="visibility:hidden">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
   </button>
-  <h1 id="hTitle">تأمين المنشآت الطبية</h1>
+  <div class="h-wrap"><h1 id="hTitle">The Shield Ai</h1><small id="hSub">الدرع</small></div>
   <button class="icon-btn avatar-btn" id="profileBtn" type="button" aria-label="البروفايلات">؟</button>
   <button class="icon-btn" id="themeToggle" type="button" aria-label="الوضع الليلي">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -42,9 +42,10 @@ try{var t=localStorage.getItem("mkai.theme");if(t==="dark"||(!t&&window.matchMed
 
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-inner">
-    <span class="brand-mark xl">M</span>
-    <h1>تأمين المنشآت الطبية</h1>
-    <p>Mo Khalefa Ai</p>
+    <img class="splash-logo" src="icon-192.png" alt="The Shield Ai">
+    <h1>The Shield Ai</h1>
+    <p class="splash-ar">الدرع</p>
+    <p class="splash-mo">Mo Khalefa Ai</p>
     <div class="splash-line"><span></span></div>
   </div>
 </div>
@@ -56,9 +57,9 @@ try{var t=localStorage.getItem("mkai.theme");if(t==="dark"||(!t&&window.matchMed
 <div id="sheetWrap"></div>
 <div id="toast" role="status"></div>
 
-<script src="data.js?v=9"></script>
-<script src="app.js?v=9"></script>
-<script src="app2.js?v=9"></script>
+<script src="data.js?v=10"></script>
+<script src="app.js?v=10"></script>
+<script src="app2.js?v=10"></script>
 <script src="data-service.js?v=1"></script>
 <script>
 if ("serviceWorker" in navigator) {

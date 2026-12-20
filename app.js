@@ -220,6 +220,7 @@
   /* ---------- تنقل ---------- */
   var app = document.getElementById("app");
   var headerTitle = document.getElementById("hTitle");
+  var headerSub = document.getElementById("hSub");
   var backBtn = document.getElementById("backBtn");
   var navBar = document.getElementById("navBar");
 
@@ -254,7 +255,13 @@
   function render() {
     var r = parse();
     var meta = ROUTES[r.name] || ROUTES.home;
-    headerTitle.textContent = meta.title;
+    headerTitle.textContent = meta.title === "تأمين المنشآت الطبية" ? "The Shield Ai" : meta.title;
+    if (headerSub) {
+      var pr = MK.activeProfile(), hp = MK.activeHospital();
+      headerSub.textContent = meta.title === "تأمين المنشآت الطبية"
+        ? [hp && hp.name, pr && pr.name].filter(Boolean).join(" · ") || "الدرع"
+        : (meta.title);
+    }
     backBtn.style.visibility = meta.back ? "visible" : "hidden";
     backBtn.onclick = function () { MK.go(meta.back || "home"); };
     Array.prototype.forEach.call(navBar.querySelectorAll(".nav-item"), function (b) {
