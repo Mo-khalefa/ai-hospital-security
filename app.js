@@ -68,7 +68,9 @@
     current: null,
     incidents: [],
     best: 0,
-    settings: { times: ["08:00", "20:00"], checks: [], notify: false, seen: {} }
+    customDepts: [],
+    customPoints: [],
+    settings: { times: ["08:00", "20:00"], checks: [], notify: false, seen: {}, hiddenDepts: [], hiddenPoints: [] }
   };
   var state = load();
   MK.state = state;
@@ -82,6 +84,8 @@
       current: s.current && typeof s.current === "object" ? s.current : null,
       incidents: Array.isArray(s.incidents) ? s.incidents : [],
       best: typeof s.best === "number" ? s.best : 0,
+      customDepts: Array.isArray(s.customDepts) ? s.customDepts : [],
+      customPoints: Array.isArray(s.customPoints) ? s.customPoints : [],
       settings: Object.assign({}, DEFAULTS.settings, s.settings || {})
     };
   }
@@ -89,16 +93,50 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { MK.toast("مش قادر أحفظ على الجهاز"); }
   };
 
-  /* ---------- كل نقاط التفتيش ---------- */
-  MK.POINTS = [];
-  CHECKLIST.forEach(function (g) {
-    g.items.forEach(function (it) {
-      MK.POINTS.push({ id: it.id, code: "MKAI-" + it.id.toUpperCase(), t: it.t, group: g.title });
+  /* ---------- الأقسام والنقاط ---------- */
+  MK.allDepts = function () {
+    var custom = (state.customDepts || []).map(function (d) {
+      return { id: d.id, name: d.name, icon: d.icon || "list", custom: true, points: [] };
     });
-  });
+    var depts = DEPARTMENTS.concat(custom);
+    (state.customPoints || []).forEach(function (p) {
+      var d = depts.filter(function (x) { return x.id === p.dept; })[0];
+      if (d) d.points = d.points.concat([{ id: p.id, t: p.t, type: p.type, high: !!p.high, custom: true }]);
+    });
+    return depts;
+  };
+  MK.visibleDepts = function () {
+    var hidD = state.settings.hiddenDepts || [];
+    var hidP = state.settings.hiddenPoints || [];
+    return MK.allDepts().map(function (d) {
+      return {
+        id: d.id, name: d.name, icon: d.icon, custom: !!d.custom,
+        points: d.points.filter(function (p) { return hidP.indexOf(p.id) < 0; })
+      };
+    }).filter(function (d) { return hidD.indexOf(d.id) < 0 && d.points.length > 0; });
+  };
+  MK.allPoints = function () {
+    var out = [];
+    MK.visibleDepts().forEach(function (d) {
+      d.points.forEach(function (p) {
+        out.push({
+          id: p.id,
+          code: "MKAI-" + p.id.toUpperCase(),
+          t: p.t, type: p.type, high: !!p.high,
+          dept: d.name, deptId: d.id, builtin: !p.custom
+        });
+      });
+    });
+    return out;
+  };
   MK.pointByCode = function (code) {
     var c = String(code || "").trim().toUpperCase().replace(/\s+/g, "");
-    return MK.POINTS.filter(function (p) { return p.code === c || p.id.toUpperCase() === c; })[0] || null;
+    if (c.indexOf("MKAI-") === 0) c = c.slice(5);
+    var all = MK.allPoints();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id.toUpperCase() === c) return all[i];
+    }
+    return null;
   };
 
   /* ---------- تنقل ---------- */
@@ -110,6 +148,7 @@
   var ROUTES = {
     home: { title: "تأمين المنشآت الطبية", nav: "home" },
     round: { title: "جولة أمنية", nav: "round", back: "home" },
+    roundDept: { title: "نقاط القسم", back: "round" },
     history: { title: "سجل الجولات", back: "round" },
     incidents: { title: "الحوادث والملاحظات", nav: "incidents" },
     incidentNew: { title: "حادث جديد", back: "incidents" },
@@ -155,7 +194,40 @@
   document.addEventListener("DOMContentLoaded", function () {
     render();
     startDueWatcher();
+    var sp = document.getElementById("splash");
+    setTimeout(function () {
+      if (sp) {
+        sp.classList.add("hide");
+        setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400);
+      }
+      onboarding();
+    }, 1800);
   });
+
+  function onboarding() {
+    var prof = state.settings.profile || {};
+    if (prof.done) return;
+    var body = MK.sheet("أهلًا بيك",
+      '<p class="muted">سؤالين اختياريين عشان التطبيق يبقى على مقاس منشأتك.</p>' +
+      '<label class="lbl" for="obH">اسم المستشفى</label>' +
+      '<input id="obH" class="input" placeholder="مثال: مستشفى ...">' +
+      '<label class="lbl" for="obD">القسم اللي بتشتغل فيه</label>' +
+      '<input id="obD" class="input" placeholder="مثال: الطوارئ">' +
+      '<button class="btn btn-primary btn-block" id="obSave" type="button">ابدأ</button>' +
+      '<button class="btn btn-text" id="obSkip" type="button">تخطي</button>');
+    body.querySelector("#obSave").onclick = function () {
+      state.settings.profile = {
+        hospital: body.querySelector("#obH").value.trim(),
+        dept: body.querySelector("#obD").value.trim(),
+        done: true
+      };
+      MK.save(); MK.closeSheet(); render();
+    };
+    body.querySelector("#obSkip").onclick = function () {
+      state.settings.profile = { hospital: "", dept: "", done: true };
+      MK.save(); MK.closeSheet();
+    };
+  }
 
   /* ---------- شريط سفلي ---------- */
   navBar.innerHTML = [
@@ -172,6 +244,18 @@
     var b = e.target.closest(".nav-item");
     if (b) MK.go(b.dataset.route);
   });
+
+  /* ---------- الوضع الليلي ---------- */
+  MK.toggleTheme = function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("mkai.theme", dark ? "light" : "dark"); } catch (e) {}
+    var b = document.getElementById("themeToggle");
+    if (b) b.setAttribute("aria-label", dark ? "الوضع الليلي" : "الوضع النهاري");
+  };
+  var tt = document.getElementById("themeToggle");
+  if (tt) tt.onclick = MK.toggleTheme;
 
   /* ---------- شيت / مودال ---------- */
   var sheetWrap = document.getElementById("sheetWrap");
@@ -237,38 +321,71 @@
   };
 
   /* ---------- الرئيسية ---------- */
+  function countUp(el, to) {
+    var start = performance.now(), dur = 750;
+    function tick(t) {
+      var p = Math.min(1, (t - start) / dur);
+      el.textContent = MK.ar(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function statCard(id, label, value) {
+    return '<div class="stat-card"><span>' + label + "</span>" +
+      '<b id="' + id + '" data-to="' + value + '">٠</b></div>';
+  }
+
   MK.views.home = function (root) {
-    var last = state.rounds.length ? state.rounds[state.rounds.length - 1] : null;
-    var incCount = state.incidents.length;
-    var lastRoundTxt = last ? MK.fmtDT(last.endedAt) : "لسه مفيش جولة";
-    var bestTxt = state.best ? MK.ar(state.best) + "/" + MK.ar(QUIZ.length) : "لسه";
+    var today = new Date().toISOString().slice(0, 10);
+    var roundsToday = state.rounds.filter(function (r) { return (r.endedAt || "").slice(0, 10) === today; });
+    var pointsToday = roundsToday.reduce(function (a, r) { return a + (r.passed || []).length; }, 0);
+    var weekAgo = Date.now() - 7 * 86400000;
+    var incWeek = state.incidents.filter(function (i) { return new Date(i.at).getTime() >= weekAgo; });
+    var byDept = {};
+    state.incidents.forEach(function (i) { if (i.dept) byDept[i.dept] = (byDept[i.dept] || 0) + 1; });
+    var topDept = null;
+    Object.keys(byDept).forEach(function (k) { if (!topDept || byDept[k] > byDept[topDept]) topDept = k; });
+    var topName = "—";
+    if (topDept) {
+      var dd = MK.allDepts().filter(function (x) { return x.id === topDept; })[0];
+      topName = dd ? dd.name : "—";
+    }
+    var prof = state.settings.profile || {};
+    var hello = prof.hospital ? prof.hospital : "أهلًا بيك";
 
     root.innerHTML =
       '<section class="home">' +
       '<div class="brand-hero">' +
-      '<span class="brand-mark">M</span>' +
-      '<div><h1>تأمين المنشآت الطبية</h1><p class="brand-sub">Mo Khalefa Ai</p></div>' +
+      '<div><p class="hello">' + MK.esc(hello) + "</p>" +
+      "<h1>تأمين المنشآت الطبية</h1>" +
+      '<p class="brand-sub">Mo Khalefa Ai' + (prof.dept ? " · " + MK.esc(prof.dept) : "") + "</p></div>" +
       "</div>" +
       '<div id="dueSlot"></div>' +
-      '<div class="big-grid">' +
-      bigBtn("round", "qr", "جولة أمنية", "تمشي على نقاط التفتيش وتعلّم كل نقطة بمسح كودها.") +
-      bigBtn("incidents", "alert", "تسجيل حادث", "تسجّل حادث أو ملاحظة خطر وتجهّز بلاغ جاهز.") +
-      bigBtn("actions", "shield", "إجراءات سريعة", "تعرف في أول دقيقة تعمل إيه مع كل نوع خطر.") +
-      bigBtn("training", "book", "تدريب", "١٠ أسئلة من محتوى العرض وتتحفظ أفضل نتيجة.") +
+      '<div class="dash">' +
+      statCard("st1", "جولات النهاردة", roundsToday.length) +
+      statCard("st2", "نقاط اتعدّت النهاردة", pointsToday) +
+      statCard("st3", "حوادث آخر ٧ أيام", incWeek.length) +
+      '<div class="stat-card wide"><span>أعلى قسم في الحوادث</span><b class="txt">' + MK.esc(topName) + "</b></div>" +
       "</div>" +
-      '<div class="mini-stats">' +
-      '<div><span>آخر جولة</span><b>' + MK.esc(lastRoundTxt) + "</b></div>" +
-      "<div><span>حوادث مسجلة</span><b>" + MK.ar(incCount) + "</b></div>" +
-      "<div><span>أفضل نتيجة</span><b>" + bestTxt + "</b></div>" +
+      '<button class="btn btn-primary btn-block btn-xl" type="button" data-go="round">' + MK.ico("qr") + " ابدأ جولة</button>" +
+      '<div class="big-grid two">' +
+      bigBtn("incidents", "alert", "تسجيل حادث", "حادث أو ملاحظة خطر وبلاغ جاهز.") +
+      bigBtn("actions", "shield", "إجراءات سريعة", "أول دقيقة مع كل نوع خطر.") +
+      bigBtn("training", "book", "تدريب", "١٠ أسئلة ونتيجة محفوظة.") +
+      bigBtn("settings", "gear", "الإعدادات", "المواعيد والأقسام والنقاط.") +
       "</div>" +
       '<div class="quick-links">' +
-      '<a href="#/summary">ملخص الموضوع</a><a href="#/analytics">تحليل الحوادث</a><a href="#/history">سجل الجولات</a><a href="#/settings">الإعدادات</a>' +
+      '<a href="#/summary">ملخص الموضوع</a><a href="#/analytics">تحليل الحوادث</a><a href="#/history">سجل الجولات</a>' +
       "</div>" +
       '<p class="tiny-note">' + MK.esc(DISCLAIMER) + "</p>" +
       "</section>";
 
     root.querySelectorAll("[data-go]").forEach(function (b) {
-      b.addEventListener("click", function () { MK.go(b.dataset.go); });
+      b.onclick = function () { MK.go(b.dataset.go); };
+    });
+    root.querySelectorAll(".stat-card b[data-to]").forEach(function (el) {
+      countUp(el, parseInt(el.dataset.to, 10) || 0);
     });
   };
 
@@ -282,119 +399,159 @@
   /* ---------- الجولة ---------- */
   MK.views.round = function (root) {
     var cur = state.current;
-    if (!cur) {
-      root.innerHTML =
-        '<section class="pad">' +
-        '<div class="card soft"><h2>ابدأ جولة جديدة</h2>' +
-        "<p>هتمشي على " + MK.ar(MK.POINTS.length) + " نقطة تفتيش في " + MK.ar(CHECKLIST.length) + " مجموعات. كل نقطة بتتعلّم بمسح كودها أو إدخال الكود القصير.</p>" +
-        '<button class="btn btn-primary btn-block" id="startRound" type="button">' + MK.ico("play") + " ابدأ الجولة</button></div>" +
-        '<div class="card"><div class="row-between"><h3>آخر جولة</h3><a class="link" href="#/history">السجل</a></div>' +
-        (state.rounds.length ? lastRoundLine(state.rounds[state.rounds.length - 1]) : '<p class="muted">مفيش جولات مسجلة لسه.</p>') +
-        "</div></section>";
-      root.querySelector("#startRound").onclick = function () {
-        state.current = { startedAt: new Date().toISOString(), checks: {} };
-        MK.save();
-        render();
-      };
+    var depts = MK.visibleDepts();
+    var all = MK.allPoints();
+    var total = all.length;
+    var done = cur ? all.filter(function (p) { return cur.checks[p.code]; }).length : 0;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+
+    if (!depts.length) {
+      root.innerHTML = '<section class="pad"><div class="card"><p>كل الأقسام مخفية. افتح الإعدادات ورجّع اللي موجود في مستشفاك.</p>' +
+        '<button class="btn btn-primary btn-block" data-go="settings" type="button">افتح الإعدادات</button></div></section>';
+      root.querySelector("[data-go]").onclick = function () { MK.go("settings"); };
       return;
     }
 
-    var done = Object.keys(cur.checks).length;
-    var total = MK.POINTS.length;
-    var pct = Math.round((done / total) * 100);
-
-    var groups = CHECKLIST.map(function (g) {
-      var rows = g.items.map(function (it) {
-        var p = MK.pointByCode(it.id);
-        var c = cur.checks[p.code];
-        return '<button class="point ' + (c ? "ok" : "") + '" type="button" data-code="' + p.code + '">' +
-          '<span class="point-state">' + (c ? MK.ico("check") : '<span class="dot"></span>') + "</span>" +
-          '<span class="point-txt"><b>' + MK.esc(it.t) + "</b><small>" + (c ? "اتعلمت " + MK.fmtTime(c.at) : p.code) + "</small></span>" +
-          "</button>";
-      }).join("");
-      return '<div class="point-group"><h3>' + MK.ico(g.icon) + "<span>" + MK.esc(g.title) + "</span></h3>" + rows + "</div>";
+    var rows = depts.map(function (d) {
+      var n = d.points.length;
+      var c = cur ? d.points.filter(function (p) { return cur.checks["MKAI-" + p.id.toUpperCase()]; }).length : 0;
+      var full = n && c === n;
+      var highLeft = cur ? d.points.filter(function (p) { return p.high && !cur.checks["MKAI-" + p.id.toUpperCase()]; }).length : d.points.filter(function (p) { return p.high; }).length;
+      return '<button class="dept-row' + (full ? " full" : "") + '" type="button" data-dept="' + d.id + '">' +
+        '<span class="dept-ico">' + MK.ico(d.icon) + "</span>" +
+        '<span class="dept-txt"><b>' + MK.esc(d.name) + "</b><small>" + MK.ar(n) + " نقطة" +
+        (highLeft ? ' · <span class="hi-dot"></span>' + MK.ar(highLeft) + " خطورة عالية" : "") +
+        (d.custom ? " · مضافة منك" : "") + "</small></span>" +
+        '<span class="dept-prog' + (full ? " full" : "") + '">' + MK.ar(c) + "/" + MK.ar(n) + "</span>" +
+        '<span class="big-arrow">›</span></button>';
     }).join("");
 
-    root.innerHTML =
-      '<section class="pad">' +
-      '<div class="card round-head">' +
-      '<div class="row-between"><span class="muted">بدأت ' + MK.fmtTime(cur.startedAt) + "</span><b>" + MK.ar(done) + " / " + MK.ar(total) + "</b></div>" +
-      '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
-      "</div>" +
-      groups +
-      '<div class="sticky-cta"><button class="btn btn-primary btn-block" id="endRound" type="button">' +
-      (done ? "أنهِ الجولة واحفظها" : "أنهِ الجولة") + "</button></div>" +
+    root.innerHTML = '<section class="pad">' +
+      (cur
+        ? '<div class="card round-head"><div class="row-between"><span class="muted">بدأت ' + MK.fmtTime(cur.startedAt) + "</span><b>" + MK.ar(done) + " / " + MK.ar(total) + '</b></div><div class="bar big"><span style="width:' + pct + '%"></span></div><div class="row-between tiny"><span>' + MK.ar(pct) + '٪</span><span>فاضل ' + MK.ar(total - done) + '</span></div></div>'
+        : '<div class="card soft"><h2>ابدأ جولة جديدة</h2><p>' + MK.ar(total) + " نقطة تفتيش في " + MK.ar(depts.length) + " قسم. اختار القسم وعلّم كل نقطة بمسح كودها.</p></div>") +
+      '<div class="dept-list">' + rows + "</div>" +
+      '<div class="sticky-cta">' + (cur
+        ? '<button class="btn btn-primary btn-block" id="endRound" type="button">أنهِ الجولة واحفظها</button>'
+        : '<button class="btn btn-primary btn-block" id="startRound" type="button">' + MK.ico("play") + " ابدأ الجولة</button>") + "</div>" +
+      '<p class="tiny-note">تقدر تضيف أو تخفي أقسام ونقاط من الإعدادات.</p>' +
       "</section>";
 
-    root.querySelectorAll(".point").forEach(function (b) {
-      b.addEventListener("click", function () { openPoint(b.dataset.code); });
+    root.querySelectorAll("[data-dept]").forEach(function (b) {
+      b.onclick = function () { MK.go("roundDept/" + b.dataset.dept); };
     });
-    root.querySelector("#endRound").onclick = function () {
-      if (!done) {
-        if (!confirm("مفيش أي نقطة اتعلّمت. تحفظ الجولة كده؟")) return;
-      }
-      var now = new Date().toISOString();
-      var passed = Object.keys(cur.checks);
-      var missed = MK.POINTS.filter(function (p) { return !cur.checks[p.code]; }).map(function (p) { return p.code; });
+    var st = root.querySelector("#startRound");
+    if (st) st.onclick = function () {
+      state.current = { startedAt: new Date().toISOString(), checks: {} };
+      MK.save(); render();
+    };
+    var en = root.querySelector("#endRound");
+    if (en) en.onclick = finishRound;
+  };
+
+  function finishRound() {
+    var cur = state.current;
+    if (!cur) return;
+    var all = MK.allPoints();
+    var done = all.filter(function (p) { return cur.checks[p.code]; }).length;
+    var missed = all.filter(function (p) { return !cur.checks[p.code]; });
+    var highMissed = missed.filter(function (p) { return p.high; });
+    var body = MK.sheet("خلاصة الجولة",
+      '<div class="sum-grid">' +
+      '<div class="sum-box ok"><b>' + MK.ar(done) + "</b><span>نقطة اتعدّت</span></div>" +
+      '<div class="sum-box"><b>' + MK.ar(missed.length) + "</b><span>نقطة فاضلة</span></div>" +
+      '<div class="sum-box warn"><b>' + MK.ar(highMissed.length) + "</b><span>خطورة عالية فاضلة</span></div>" +
+      "</div>" +
+      (highMissed.length ? '<p class="subhead">أهم اللي فاضل</p><ul class="missed">' +
+        highMissed.slice(0, 6).map(function (p) { return "<li>" + MK.esc(p.t) + " <small>(" + MK.esc(p.dept) + ")</small></li>"; }).join("") + "</ul>" : '<p class="ok-line">' + MK.ico("check") + " كل نقاط الخطورة العالية اتعدّت</p>") +
+      '<button class="btn btn-primary btn-block" id="saveRound" type="button">احفظ الجولة</button>' +
+      '<button class="btn btn-text" id="cancelRound" type="button">رجوع للجولة</button>');
+    body.querySelector("#cancelRound").onclick = MK.closeSheet;
+    body.querySelector("#saveRound").onclick = function () {
       state.rounds.push({
         id: "r" + Date.now(),
         startedAt: cur.startedAt,
-        endedAt: now,
-        passed: passed,
-        missed: missed
+        endedAt: new Date().toISOString(),
+        passed: Object.keys(cur.checks),
+        missed: missed.map(function (p) { return p.code; })
       });
       state.current = null;
       MK.save();
-      MK.toast("اتحفظت الجولة — " + MK.ar(passed.length) + " نقطة");
+      MK.closeSheet();
+      MK.toast("اتحفظت الجولة — " + MK.ar(done) + " نقطة");
       MK.go("history");
     };
-  };
-
-  function lastRoundLine(r) {
-    var dur = new Date(r.endedAt) - new Date(r.startedAt);
-    return '<div class="last-round"><b>' + MK.fmtDate(r.endedAt) + "</b><span>" + MK.fmtTime(r.endedAt) + " · " + MK.fmtDur(dur) +
-      " · " + MK.ar(r.passed.length) + " نقطة اتعلمت</span></div>";
   }
+
+  MK.views.roundDept = function (root, id) {
+    var d = MK.visibleDepts().filter(function (x) { return x.id === id; })[0];
+    if (!d) { MK.go("round"); return; }
+    var cur = state.current;
+    var rows = d.points.map(function (p) {
+      var code = "MKAI-" + p.id.toUpperCase();
+      var c = cur && cur.checks[code];
+      var tp = POINT_TYPES[p.type] || POINT_TYPES.safety;
+      return '<button class="point ' + (c ? "ok " : "") + (p.high ? "high" : "") + '" type="button" data-code="' + code + '">' +
+        '<span class="point-state">' + (c ? MK.ico("check") : '<span class="dot"></span>') + "</span>" +
+        '<span class="point-txt"><b>' + MK.esc(p.t) + "</b>" +
+        '<small><span class="mini-tag t-' + p.type + '">' + tp.label + "</span>" +
+        (p.high ? '<span class="mini-tag t-high">خطورة عالية</span>' : "") +
+        (c ? " · اتعلّمت " + MK.fmtTime(c.at) : "") + "</small></span></button>";
+    }).join("");
+    var c2 = cur ? d.points.filter(function (p) { return cur.checks["MKAI-" + p.id.toUpperCase()]; }).length : 0;
+    root.innerHTML = '<section class="pad">' +
+      '<div class="card"><div class="row-between"><h2>' + MK.esc(d.name) + '</h2><span class="pill">' + MK.ar(c2) + "/" + MK.ar(d.points.length) + "</span></div>" +
+      '<div class="bar"><span style="width:' + Math.round((c2 / d.points.length) * 100) + '%"></span></div>' +
+      (cur ? "" : '<p class="warn">لسه مفيش جولة مفتوحة — اضغط «ابدأ الجولة» من شاشة الجولة الأول.</p>') + "</div>" +
+      '<div class="point-group">' + rows + "</div></section>";
+    root.querySelectorAll(".point").forEach(function (b) {
+      b.onclick = function () {
+        if (!state.current) { MK.toast("ابدأ الجولة الأول"); return; }
+        openPoint(b.dataset.code);
+      };
+    });
+  };
 
   /* ---------- شيت النقطة ---------- */
   function openPoint(code) {
     var p = MK.pointByCode(code);
-    if (!p) return;
+    if (!p) { MK.toast("النقطة دي مش موجودة"); return; }
     var cur = state.current;
-    var already = cur && cur.checks[code];
+    var already = cur && cur.checks[p.code];
+    var tp = POINT_TYPES[p.type] || POINT_TYPES.safety;
+    var qrFile = "qr/" + p.id.toUpperCase() + ".svg";
     var html =
-      '<p class="muted">' + MK.esc(p.group) + "</p>" +
+      '<div class="row-between"><span class="muted">' + MK.esc(p.dept) + "</span>" +
+      '<span><span class="mini-tag t-' + p.type + '">' + tp.label + "</span>" + (p.high ? '<span class="mini-tag t-high">خطورة عالية</span>' : "") + "</span></div>" +
       '<h4 class="pt-title">' + MK.esc(p.t) + "</h4>" +
       (already ? '<p class="ok-line">' + MK.ico("check") + " اتعلّمت " + MK.fmtTime(already.at) + "</p>" : "") +
-      '<div class="qr-box"><img src="qr/' + p.id.toUpperCase() + '.svg" alt="كود النقطة ' + p.code + '" width="180" height="180">' +
-      '<span class="code">' + p.code + "</span></div>" +
+      (p.builtin
+        ? '<div class="qr-box"><img src="' + qrFile + '" alt="كود النقطة ' + p.code + '" width="180" height="180" onerror="this.style.display=\'none\'">' +
+          '<span class="code">' + p.code + "</span></div>"
+        : '<p class="muted">النقطة دي مضافة منك — استخدم الكود: <b class="code-inline">' + p.code + "</b></p>") +
       '<button class="btn btn-primary btn-block" id="scanBtn" type="button">' + MK.ico("scan") + " امسح الكود بالكاميرا</button>" +
       '<div class="or">أو اكتب الكود</div>' +
-      '<div class="code-row"><input id="codeInput" class="input" type="text" inputmode="text" autocomplete="off" placeholder="MKAI-XX"><button class="btn btn-ghost2" id="codeOk" type="button">تأكيد</button></div>' +
+      '<div class="code-row"><input id="codeInput" class="input" type="text" autocomplete="off" placeholder="MKAI-XX"><button class="btn btn-ghost2" id="codeOk" type="button">تأكيد</button></div>' +
       '<div id="scanSlot"></div>' +
       (already ? '<button class="btn btn-text" id="undoPoint" type="button">إلغاء تعليم النقطة</button>' : "");
 
     var body = MK.sheet("نقطة تفتيش", html);
-
-    body.querySelector("#codeOk").onclick = function () {
-      var val = body.querySelector("#codeInput").value;
-      verify(val);
-    };
+    body.querySelector("#codeOk").onclick = function () { verify(body.querySelector("#codeInput").value); };
     body.querySelector("#codeInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") verify(body.querySelector("#codeInput").value);
     });
     body.querySelector("#scanBtn").onclick = function () { startScan(body); };
     var undo = body.querySelector("#undoPoint");
     if (undo) undo.onclick = function () {
-      delete state.current.checks[code];
+      delete state.current.checks[p.code];
       MK.save(); MK.closeSheet(); render(); MK.toast("اتلغى تعليم النقطة");
     };
 
     function verify(val) {
       var found = MK.pointByCode(val);
       if (!found) { MK.toast("الكود مش صح — راجع الكود أو امسحه بالكاميرا"); return; }
-      if (found.code !== code) { MK.toast("ده كود نقطة تانية: " + found.group); return; }
-      markPoint(code);
+      if (found.code !== p.code) { MK.toast("ده كود نقطة تانية: " + found.dept); return; }
+      markPoint(p.code);
       MK.closeSheet();
       MK.toast("اتعلمت: " + p.t);
     }
@@ -477,6 +634,45 @@
     root.querySelector("[data-go]").onclick = function () { MK.go("round"); };
   };
 
+  /* ---------- تخزين الصوت محليًا (IndexedDB) ---------- */
+  var DB = null;
+  function db() {
+    return new Promise(function (res, rej) {
+      if (DB) return res(DB);
+      if (!window.indexedDB) return rej(new Error("no idb"));
+      var r = indexedDB.open("mkai-audio", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("clips"); };
+      r.onsuccess = function () { DB = r.result; res(DB); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  MK.putClip = function (id, blob) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var tx = d.transaction("clips", "readwrite");
+        tx.objectStore("clips").put(blob, id);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  };
+  MK.getClip = function (id) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var tx = d.transaction("clips", "readonly");
+        var rq = tx.objectStore("clips").get(id);
+        rq.onsuccess = function () { res(rq.result || null); };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    }).catch(function () { return null; });
+  };
+  MK.delClip = function (id) {
+    db().then(function (d) {
+      var tx = d.transaction("clips", "readwrite");
+      tx.objectStore("clips").delete(id);
+    }).catch(function () {});
+  };
+
   /* ---------- الحوادث ---------- */
   MK.views.incidents = function (root) {
     var list = state.incidents.slice().reverse();
@@ -494,8 +690,15 @@
     root.querySelectorAll("[data-del]").forEach(function (b) {
       b.addEventListener("click", function () {
         if (!confirm("تحذف الحادث ده؟")) return;
+        var gone = state.incidents.filter(function (i) { return i.id === b.dataset.del; })[0];
+        if (gone && gone.audioId) MK.delClip(gone.audioId);
         state.incidents = state.incidents.filter(function (i) { return i.id !== b.dataset.del; });
         MK.save(); render(); MK.toast("اتحذف");
+      });
+    });
+    root.querySelectorAll("audio[data-audio]").forEach(function (a) {
+      MK.getClip(a.dataset.audio).then(function (blob) {
+        if (blob) a.src = URL.createObjectURL(blob);
       });
     });
   };
@@ -511,6 +714,7 @@
       '<span class="pill sev-' + i.severity + '">' + sevLabel(i.severity) + "</span></div>" +
       "<p class=\"inc-desc\">" + MK.esc(i.desc) + "</p>" +
       '<div class="inc-meta">' + MK.ico("clock") + MK.fmtDT(i.at) + (i.place ? " · " + MK.ico("pin") + MK.esc(i.place) : "") + "</div>" +
+      (i.audioId ? '<div class="audio-row"><audio controls preload="none" data-audio="' + i.audioId + '"></audio></div>' : "") +
       '<div class="inc-actions"><button class="btn btn-ghost2" type="button" data-esc="' + i.id + '">' + MK.ico("share") + " جهّز بلاغ</button>" +
       '<button class="btn btn-text danger" type="button" data-del="' + i.id + '">حذف</button></div>' +
       "</article>";
@@ -545,21 +749,28 @@
     var local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     var places = [];
     state.incidents.forEach(function (i) { if (i.place && places.indexOf(i.place) < 0) places.push(i.place); });
+    var depts = MK.allDepts();
 
     root.innerHTML = '<section class="pad"><form id="incForm" class="card form">' +
       '<label class="lbl">نوع الحادث</label>' +
       '<div class="chips-row" id="typeChips">' + Object.keys(TYPES).map(function (k, idx) {
         return '<button class="chip-btn' + (idx === 0 ? " on" : "") + '" type="button" data-type="' + k + '">' + MK.ico(TYPES[k].icon) + TYPES[k].label + "</button>";
       }).join("") + "</div>" +
-      '<label class="lbl" for="fPlace">المكان</label>' +
+      '<label class="lbl" for="fDept">القسم</label>' +
+      '<select id="fDept" class="input">' + depts.map(function (d) { return '<option value="' + d.id + '">' + MK.esc(d.name) + "</option>"; }).join("") + '<option value="">قسم تاني / غير محدد</option></select>' +
+      '<label class="lbl" for="fPlace">المكان بالتفصيل</label>' +
       '<input id="fPlace" class="input" list="places" placeholder="مثال: مدخل الطوارئ — الدور الأرضي">' +
-      "<datalist id=\"places\">" + places.map(function (p) { return '<option value="' + MK.esc(p) + '">'; }).join("") + "</datalist>" +
+      '<datalist id="places">' + places.map(function (p) { return '<option value="' + MK.esc(p) + '">'; }).join("") + "</datalist>" +
       '<label class="lbl">الخطورة</label>' +
       '<div class="chips-row" id="sevChips">' + SEVERITIES.map(function (s, idx) {
         return '<button class="chip-btn' + (idx === 1 ? " on" : "") + '" type="button" data-sev="' + s.id + '">' + s.label + "</button>";
       }).join("") + "</div>" +
       '<label class="lbl" for="fDesc">الوصف</label>' +
       '<textarea id="fDesc" class="input" rows="4" placeholder="إيه اللي حصل؟ إيه اللي شوفته بالظبط؟"></textarea>' +
+      '<label class="lbl">ملاحظة صوتية (اختياري)</label>' +
+      '<div class="rec-row"><button class="btn btn-ghost2" id="recBtn" type="button">' + MK.ico("bell") + ' <span id="recLbl">سجّل ملاحظة صوتية</span></button>' +
+      '<span class="rec-time" id="recTime"></span></div>' +
+      '<div id="recPreview"></div>' +
       '<label class="lbl" for="fAt">الوقت</label>' +
       '<input id="fAt" class="input" type="datetime-local" value="' + local + '">' +
       '<button class="btn btn-primary btn-block" type="submit">' + MK.ico("check") + " احفظ الحادث</button>" +
@@ -579,23 +790,59 @@
         root.querySelectorAll("[data-sev]").forEach(function (x) { x.classList.toggle("on", x === b); });
       };
     });
+
+    /* تسجيل صوتي */
+    var rec = null, chunks = [], clipBlob = null, timer = null, secs = 0;
+    var recBtn = root.querySelector("#recBtn"), recLbl = root.querySelector("#recLbl"),
+        recTime = root.querySelector("#recTime"), preview = root.querySelector("#recPreview");
+    recBtn.onclick = function () {
+      if (rec && rec.state === "recording") { rec.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { MK.toast("التسجيل الصوتي مش مدعوم في المتصفح ده"); return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        chunks = [];
+        rec = new MediaRecorder(stream);
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearInterval(timer);
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          clipBlob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+          recLbl.textContent = "سجّل من جديد";
+          recTime.textContent = "";
+          preview.innerHTML = '<audio controls src="' + URL.createObjectURL(clipBlob) + '"></audio>' +
+            '<button class="btn btn-text danger" id="delRec" type="button">امسح التسجيل</button>';
+          preview.querySelector("#delRec").onclick = function () {
+            clipBlob = null; preview.innerHTML = ""; recLbl.textContent = "سجّل ملاحظة صوتية";
+          };
+        };
+        rec.start();
+        secs = 0;
+        recLbl.textContent = "إيقاف التسجيل";
+        timer = setInterval(function () {
+          secs++;
+          recTime.textContent = MK.ar(Math.floor(secs / 60)) + ":" + MK.ar(("0" + (secs % 60)).slice(-2));
+        }, 1000);
+      }).catch(function () { MK.toast("مش قادر أفتح المايك"); });
+    };
+
     root.querySelector("#incForm").onsubmit = function (e) {
       e.preventDefault();
       var desc = root.querySelector("#fDesc").value.trim();
       if (desc.length < 5) { MK.toast("اكتب وصف قصير للحادث"); return; }
       var at = root.querySelector("#fAt").value ? new Date(root.querySelector("#fAt").value).toISOString() : new Date().toISOString();
-      state.incidents.push({
-        id: "i" + Date.now(),
-        type: type,
-        place: root.querySelector("#fPlace").value.trim(),
-        severity: sev,
-        desc: desc,
-        at: at,
-        created: new Date().toISOString()
-      });
-      MK.save();
-      MK.toast("اتحفظ الحادث");
-      MK.go("incidents");
+      var id = "i" + Date.now();
+      var audioId = clipBlob ? "a" + Date.now() : null;
+      function done() {
+        state.incidents.push({
+          id: id, type: type, dept: root.querySelector("#fDept").value,
+          place: root.querySelector("#fPlace").value.trim(),
+          severity: sev, desc: desc, at: at,
+          created: new Date().toISOString(), audioId: audioId
+        });
+        MK.save();
+        MK.toast("اتحفظ الحادث");
+        MK.go("incidents");
+      }
+      if (audioId) MK.putClip(audioId, clipBlob).then(done, done); else done();
     };
   };
 
