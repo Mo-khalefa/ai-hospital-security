@@ -235,6 +235,7 @@
     summary: { title: "ملخص الموضوع", back: "home" },
     analytics: { title: "تحليل الحوادث", back: "home" },
     settings: { title: "إعدادات", back: "home" },
+    multi: { title: "التشغيل في أكتر من مستشفى", back: "settings" },
     training: { title: "تدريب", nav: "training" }
   };
 
