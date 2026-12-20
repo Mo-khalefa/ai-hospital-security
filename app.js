@@ -351,6 +351,106 @@
     };
   }
 
+  /* ---------- شريط سفلي ---------- */
+  navBar.innerHTML = [
+    { id: "home", label: "الرئيسية", ico: "home", route: "home" },
+    { id: "round", label: "جولة", ico: "qr", route: "round" },
+    { id: "incidents", label: "حادث", ico: "alert", route: "incidents" },
+    { id: "actions", label: "إجراءات", ico: "shield", route: "actions" },
+    { id: "training", label: "تدريب", ico: "book", route: "training" }
+  ].map(function (n) {
+    return '<button class="nav-item" data-nav="' + n.id + '" data-route="' + n.route + '" type="button">' +
+      MK.ico(n.ico) + "<span>" + n.label + "</span></button>";
+  }).join("");
+  navBar.addEventListener("click", function (e) {
+    var b = e.target.closest(".nav-item");
+    if (b) MK.go(b.dataset.route);
+  });
+
+  /* ---------- الوضع الليلي ---------- */
+  MK.toggleTheme = function () {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (dark) document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", "dark");
+    try { localStorage.setItem("mkai.theme", dark ? "light" : "dark"); } catch (e) {}
+    var b = document.getElementById("themeToggle");
+    if (b) b.setAttribute("aria-label", dark ? "الوضع الليلي" : "الوضع النهاري");
+  };
+  var tt = document.getElementById("themeToggle");
+  if (tt) tt.onclick = MK.toggleTheme;
+
+  /* ---------- زر البروفايل ---------- */
+  var pb = document.getElementById("profileBtn");
+  MK.refreshProfileBtn = function () {
+    if (!pb) return;
+    var p = MK.activeProfile();
+    pb.textContent = (p && p.name ? p.name : "؟").slice(0, 1);
+  };
+  if (pb) pb.onclick = function () { if (MK.profileSheet) MK.profileSheet(); };
+
+  /* ---------- شيت / مودال ---------- */
+  var sheetWrap = document.getElementById("sheetWrap");
+  MK.sheet = function (title, html) {
+    sheetWrap.innerHTML = '<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-modal="true">' +
+      '<div class="sheet-head"><h3>' + MK.esc(title) + '</h3><button class="icon-btn" id="sheetClose" type="button" aria-label="إغلاق">✕</button></div>' +
+      '<div class="sheet-body">' + html + "</div></div>";
+    sheetWrap.classList.add("open");
+    document.body.classList.add("no-scroll");
+    sheetWrap.querySelector("#sheetClose").onclick = MK.closeSheet;
+    sheetWrap.querySelector(".sheet-bg").onclick = MK.closeSheet;
+    return sheetWrap.querySelector(".sheet-body");
+  };
+  MK.closeSheet = function () {
+    sheetWrap.classList.remove("open");
+    sheetWrap.innerHTML = "";
+    document.body.classList.remove("no-scroll");
+    MK.stopScan();
+  };
+
+  /* ---------- توست ---------- */
+  var toastEl = document.getElementById("toast");
+  var toastT;
+  MK.toast = function (msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
+  };
+
+  /* ---------- نسخ / مشاركة / تنزيل ---------- */
+  MK.copy = function (text, okMsg) {
+    function done() { MK.toast(okMsg || "اتنسخ"); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { MK.toast("انسخ النص يدويًا"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  };
+  MK.share = function (title, text) {
+    if (navigator.share) {
+      navigator.share({ title: title, text: text }).catch(function () {});
+    } else {
+      MK.copy(text, "اتنسخ النص — الصقه في واتساب أو الإيميل");
+    }
+  };
+  MK.download = function (name, text) {
+    var blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+
   /* ---------- الرئيسية ---------- */
   function countUp(el, to) {
     var start = performance.now(), dur = 750;
