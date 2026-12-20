@@ -258,9 +258,7 @@
     headerTitle.textContent = meta.title === "تأمين المنشآت الطبية" ? "The Shield Ai" : meta.title;
     if (headerSub) {
       var pr = MK.activeProfile(), hp = MK.activeHospital();
-      headerSub.textContent = meta.title === "تأمين المنشآت الطبية"
-        ? [hp && hp.name, pr && pr.name].filter(Boolean).join(" · ") || "الدرع"
-        : (meta.title);
+      headerSub.textContent = [hp && hp.name, pr && pr.name].filter(Boolean).join(" · ") || "الدرع";
     }
     backBtn.style.visibility = meta.back ? "visible" : "hidden";
     backBtn.onclick = function () { MK.go(meta.back || "home"); };
