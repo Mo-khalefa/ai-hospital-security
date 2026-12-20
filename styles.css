@@ -386,7 +386,7 @@ textarea.input{resize:vertical;line-height:1.6}
 .splash-inner h1{font-size:24px;margin-top:12px}
 .splash-inner p{font-size:13px;color:rgba(255,255,255,.8);letter-spacing:.5px}
 .brand-mark.xl{width:78px;height:78px;border-radius:22px;font-size:36px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
-.splash-line{width:120px;height:3px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:18px}
+.splash-line{width:120px;height:3px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:clamp(10px,2.2vh,18px)}
 .splash-line span{display:block;height:100%;width:42%;background:#fff;animation:splashSlide 1.5s ease-in-out infinite}
 @keyframes splashSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 
@@ -512,9 +512,9 @@ body{background:var(--bg);color:var(--text)}
 .card-ico,.big-ico,.dept-ico{background:var(--accent-soft);color:var(--gold)}
 [data-theme="dark"] .card-ico,[data-theme="dark"] .big-ico,[data-theme="dark"] .dept-ico{color:var(--gold)}
 .splash{background:radial-gradient(circle at 50% 28%,#17334c 0%,#0b1b2b 55%,#060d15 100%)}
-.splash-logo{width:104px;height:104px;border-radius:24px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
-.splash-inner h1{color:#fff;font-size:26px;margin-top:16px;letter-spacing:.3px}
-.splash-ar{color:var(--gold);font-size:20px;font-weight:800;margin-top:2px}
+.splash-logo{width:clamp(72px,13vh,104px);height:auto;border-radius:clamp(18px,3.4vh,24px);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.splash-inner h1{color:#fff;font-size:clamp(21px,3.4vh,26px);margin-top:clamp(8px,1.8vh,16px);white-space:nowrap;letter-spacing:.3px}
+.splash-ar{color:var(--gold);font-size:clamp(17px,2.6vh,20px);font-weight:800;margin-top:2px}
 .splash-mo{color:#8fa3b8;font-size:12.5px;margin-top:6px}
 .splash-line{background:rgba(255,255,255,.18)}
 .splash-line span{background:var(--gold)}
