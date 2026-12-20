@@ -61,36 +61,114 @@
     return MK.ar(h) + " ساعة" + (r ? " و" + MK.ar(r) + " دقيقة" : "");
   };
 
-  /* ---------- الحالة والتخزين ---------- */
-  var KEY = "mkai.app.v1";
-  var DEFAULTS = {
-    rounds: [],
-    current: null,
-    incidents: [],
-    best: 0,
-    customDepts: [],
-    customPoints: [],
-    settings: { times: ["08:00", "20:00"], checks: [], notify: false, seen: {}, hiddenDepts: [], hiddenPoints: [] }
-  };
-  var state = load();
+  /* ---------- الحالة والتخزين (مستشفيات + بروفايلات) ---------- */
+  var KEY = "mkai.app.v2";
+  var OLDKEY = "mkai.app.v1";
+
+  function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  MK.uid = uid;
+  function blankSettings() {
+    return { times: ["08:00", "20:00"], checks: [], notify: false, seen: {}, hiddenDepts: [], hiddenPoints: [] };
+  }
+  function blankStore() {
+    return { rounds: [], current: null, incidents: [], best: 0, customDepts: [], customPoints: [], settings: blankSettings() };
+  }
+
+  function normalize(raw) {
+    if (!raw || typeof raw !== "object") raw = {};
+    var st = {
+      hospitals: Array.isArray(raw.hospitals) ? raw.hospitals : [],
+      profiles: Array.isArray(raw.profiles) ? raw.profiles : [],
+      activeId: raw.activeId || null,
+      store: raw.store && typeof raw.store === "object" ? raw.store : {}
+    };
+    if (!st.hospitals.length) st.hospitals.push({ id: "h1", name: "" });
+    if (!st.profiles.length) st.profiles.push({ id: "p1", name: "", role: "", hospitalId: st.hospitals[0].id });
+    if (!st.activeId || !st.profiles.some(function (p) { return p.id === st.activeId; })) st.activeId = st.profiles[0].id;
+    st.profiles.forEach(function (p) {
+      if (!p.hospitalId || !st.hospitals.some(function (h) { return h.id === p.hospitalId; })) p.hospitalId = st.hospitals[0].id;
+      if (!st.store[p.id]) st.store[p.id] = blankStore();
+      var x = st.store[p.id];
+      x.settings = Object.assign(blankSettings(), x.settings || {});
+      x.rounds = Array.isArray(x.rounds) ? x.rounds : [];
+      x.incidents = Array.isArray(x.incidents) ? x.incidents : [];
+      x.customDepts = Array.isArray(x.customDepts) ? x.customDepts : [];
+      x.customPoints = Array.isArray(x.customPoints) ? x.customPoints : [];
+      x.current = x.current && typeof x.current === "object" ? x.current : null;
+      x.best = typeof x.best === "number" ? x.best : 0;
+    });
+    return st;
+  }
+
+  function loadState() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { raw = null; }
+    if (!raw) {
+      var old = null;
+      try { old = JSON.parse(localStorage.getItem(OLDKEY) || "null"); } catch (e) { old = null; }
+      if (old && ((old.rounds && old.rounds.length) || (old.incidents && old.incidents.length))) {
+        raw = {
+          hospitals: [{ id: "h1", name: "" }],
+          profiles: [{ id: "p1", name: "", role: "", hospitalId: "h1" }],
+          activeId: "p1",
+          store: {
+            p1: {
+              rounds: old.rounds || [], current: old.current || null, incidents: old.incidents || [],
+              best: old.best || 0, customDepts: old.customDepts || [], customPoints: old.customPoints || [],
+              settings: old.settings || {}
+            }
+          }
+        };
+      }
+    }
+    return normalize(raw);
+  }
+
+  var state = loadState();
   MK.state = state;
 
-  function load() {
-    var s;
-    try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; }
-    if (!s || typeof s !== "object") s = {};
-    return {
-      rounds: Array.isArray(s.rounds) ? s.rounds : [],
-      current: s.current && typeof s.current === "object" ? s.current : null,
-      incidents: Array.isArray(s.incidents) ? s.incidents : [],
-      best: typeof s.best === "number" ? s.best : 0,
-      customDepts: Array.isArray(s.customDepts) ? s.customDepts : [],
-      customPoints: Array.isArray(s.customPoints) ? s.customPoints : [],
-      settings: Object.assign({}, DEFAULTS.settings, s.settings || {})
-    };
+  function hydrate() {
+    var x = state.store[state.activeId];
+    state.rounds = x.rounds;
+    state.current = x.current;
+    state.incidents = x.incidents;
+    state.best = x.best;
+    state.customDepts = x.customDepts;
+    state.customPoints = x.customPoints;
+    state.settings = x.settings;
   }
+  MK.hydrate = hydrate;
+  hydrate();
+
+  MK.activeProfile = function () {
+    var p = state.profiles.filter(function (x) { return x.id === state.activeId; })[0];
+    return p || state.profiles[0];
+  };
+  MK.activeHospital = function () {
+    var p = MK.activeProfile();
+    return state.hospitals.filter(function (h) { return h.id === p.hospitalId; })[0] || state.hospitals[0];
+  };
+
   MK.save = function () {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { MK.toast("مش قادر أحفظ على الجهاز"); }
+    var x = state.store[state.activeId];
+    if (!x) { x = state.store[state.activeId] = blankStore(); }
+    x.rounds = state.rounds; x.current = state.current; x.incidents = state.incidents;
+    x.best = state.best; x.customDepts = state.customDepts; x.customPoints = state.customPoints;
+    x.settings = state.settings;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        hospitals: state.hospitals, profiles: state.profiles, activeId: state.activeId, store: state.store
+      }));
+    } catch (e) { MK.toast("مش قادر أحفظ على الجهاز"); }
+  };
+
+  MK.switchProfile = function (id) {
+    if (!state.store[id]) return;
+    MK.save();
+    state.activeId = id;
+    hydrate();
+    MK.save();
+    render();
   };
 
   /* ---------- الأقسام والنقاط ---------- */
@@ -186,6 +264,7 @@
     window.scrollTo(0, 0);
     if (view) view(app, r.param);
     else MK.views.home(app);
+    if (MK.refreshProfileBtn) MK.refreshProfileBtn();
     updateBanners();
   }
   MK.render = render;
@@ -205,120 +284,69 @@
   });
 
   function onboarding() {
-    var prof = state.settings.profile || {};
-    if (prof.done) return;
+    var p = MK.activeProfile();
+    var h = MK.activeHospital();
+    if (p.name || h.name) return;
     var body = MK.sheet("أهلًا بيك",
-      '<p class="muted">سؤالين اختياريين عشان التطبيق يبقى على مقاس منشأتك.</p>' +
+      '<p class="muted">ثلاث خانات اختيارية عشان التطبيق يبقى على مقاسك. تقدر تعدّلها في أي وقت من الإعدادات.</p>' +
       '<label class="lbl" for="obH">اسم المستشفى</label>' +
       '<input id="obH" class="input" placeholder="مثال: مستشفى ...">' +
-      '<label class="lbl" for="obD">القسم اللي بتشتغل فيه</label>' +
-      '<input id="obD" class="input" placeholder="مثال: الطوارئ">' +
+      '<label class="lbl" for="obN">اسمك</label>' +
+      '<input id="obN" class="input" placeholder="اسمك أو اسمك المختصر">' +
+      '<label class="lbl" for="obD">الدور / القسم</label>' +
+      '<input id="obD" class="input" placeholder="مثال: أمن — وردية ليلية">' +
       '<button class="btn btn-primary btn-block" id="obSave" type="button">ابدأ</button>' +
       '<button class="btn btn-text" id="obSkip" type="button">تخطي</button>');
     body.querySelector("#obSave").onclick = function () {
-      state.settings.profile = {
-        hospital: body.querySelector("#obH").value.trim(),
-        dept: body.querySelector("#obD").value.trim(),
-        done: true
-      };
+      h.name = body.querySelector("#obH").value.trim();
+      p.name = body.querySelector("#obN").value.trim();
+      p.role = body.querySelector("#obD").value.trim();
       MK.save(); MK.closeSheet(); render();
     };
-    body.querySelector("#obSkip").onclick = function () {
-      state.settings.profile = { hospital: "", dept: "", done: true };
-      MK.save(); MK.closeSheet();
-    };
+    body.querySelector("#obSkip").onclick = MK.closeSheet;
   }
 
-  /* ---------- شريط سفلي ---------- */
-  navBar.innerHTML = [
-    { id: "home", label: "الرئيسية", ico: "home", route: "home" },
-    { id: "round", label: "جولة", ico: "qr", route: "round" },
-    { id: "incidents", label: "حادث", ico: "alert", route: "incidents" },
-    { id: "actions", label: "إجراءات", ico: "shield", route: "actions" },
-    { id: "training", label: "تدريب", ico: "book", route: "training" }
-  ].map(function (n) {
-    return '<button class="nav-item" data-nav="' + n.id + '" data-route="' + n.route + '" type="button">' +
-      MK.ico(n.ico) + "<span>" + n.label + "</span></button>";
-  }).join("");
-  navBar.addEventListener("click", function (e) {
-    var b = e.target.closest(".nav-item");
-    if (b) MK.go(b.dataset.route);
-  });
-
-  /* ---------- الوضع الليلي ---------- */
-  MK.toggleTheme = function () {
-    var dark = document.documentElement.getAttribute("data-theme") === "dark";
-    if (dark) document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", "dark");
-    try { localStorage.setItem("mkai.theme", dark ? "light" : "dark"); } catch (e) {}
-    var b = document.getElementById("themeToggle");
-    if (b) b.setAttribute("aria-label", dark ? "الوضع الليلي" : "الوضع النهاري");
-  };
-  var tt = document.getElementById("themeToggle");
-  if (tt) tt.onclick = MK.toggleTheme;
-
-  /* ---------- شيت / مودال ---------- */
-  var sheetWrap = document.getElementById("sheetWrap");
-  MK.sheet = function (title, html) {
-    sheetWrap.innerHTML = '<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-modal="true">' +
-      '<div class="sheet-head"><h3>' + MK.esc(title) + '</h3><button class="icon-btn" id="sheetClose" type="button" aria-label="إغلاق">✕</button></div>' +
-      '<div class="sheet-body">' + html + "</div></div>";
-    sheetWrap.classList.add("open");
-    document.body.classList.add("no-scroll");
-    sheetWrap.querySelector("#sheetClose").onclick = MK.closeSheet;
-    sheetWrap.querySelector(".sheet-bg").onclick = MK.closeSheet;
-    return sheetWrap.querySelector(".sheet-body");
-  };
-  MK.closeSheet = function () {
-    sheetWrap.classList.remove("open");
-    sheetWrap.innerHTML = "";
-    document.body.classList.remove("no-scroll");
-    MK.stopScan();
-  };
-
-  /* ---------- توست ---------- */
-  var toastEl = document.getElementById("toast");
-  var toastT;
-  MK.toast = function (msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
-  };
-
-  /* ---------- نسخ / مشاركة / تنزيل ---------- */
-  MK.copy = function (text, okMsg) {
-    function done() { MK.toast(okMsg || "اتنسخ"); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else fallback();
-    function fallback() {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { MK.toast("انسخ النص يدويًا"); }
-      document.body.removeChild(ta);
-    }
-  };
-  MK.share = function (title, text) {
-    if (navigator.share) {
-      navigator.share({ title: title, text: text }).catch(function () {});
-    } else {
-      MK.copy(text, "اتنسخ النص — الصقه في واتساب أو الإيميل");
-    }
-  };
-  MK.download = function (name, text) {
-    var blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  };
+  /* ---------- بروفايلات ---------- */
+  function profileSheet() {
+    var list = state.profiles.map(function (p) {
+      var h = state.hospitals.filter(function (x) { return x.id === p.hospitalId; })[0] || {};
+      var on = p.id === state.activeId;
+      return '<button class="dept-row' + (on ? " full" : "") + '" type="button" data-prof="' + p.id + '">' +
+        '<span class="avatar">' + MK.esc((p.name || "؟").slice(0, 1)) + "</span>" +
+        '<span class="dept-txt"><b>' + MK.esc(p.name || "بروفايل بدون اسم") + "</b><small>" +
+        MK.esc(p.role || "بدون دور") + (h.name ? " · " + MK.esc(h.name) : "") + "</small></span>" +
+        (on ? '<span class="mini-tag t-safety">الحالي</span>' : '<span class="big-arrow">›</span>') + "</button>";
+    }).join("");
+    var body = MK.sheet("البروفايلات", list +
+      '<button class="btn btn-primary btn-block" id="newProf" type="button">' + MK.ico("plus") + " بروفايل جديد</button>" +
+      '<p class="tiny-note">كل بروفايل ليه جولاته وحوادثه وتقاريره لوحده. البيانات كلها على الجهاز.</p>');
+    body.querySelectorAll("[data-prof]").forEach(function (b) {
+      b.onclick = function () {
+        MK.closeSheet();
+        if (b.dataset.prof !== state.activeId) { MK.switchProfile(b.dataset.prof); MK.toast("اتبدّل البروفايل"); }
+      };
+    });
+    body.querySelector("#newProf").onclick = function () {
+      var b2 = MK.sheet("بروفايل جديد",
+        '<label class="lbl" for="npName">الاسم</label><input id="npName" class="input" placeholder="اسمك">' +
+        '<label class="lbl" for="npRole">الدور / القسم</label><input id="npRole" class="input" placeholder="مثال: تمريض — عناية">' +
+        '<label class="lbl" for="npHosp">المستشفى</label><select id="npHosp" class="input">' +
+        state.hospitals.map(function (h) { return '<option value="' + h.id + '">' + MK.esc(h.name || "منشأة بدون اسم") + "</option>"; }).join("") +
+        "</select>" +
+        '<button class="btn btn-primary btn-block" id="npSave" type="button">أضف البروفايل</button>');
+      b2.querySelector("#npSave").onclick = function () {
+        var name = b2.querySelector("#npName").value.trim();
+        if (!name) { MK.toast("اكتب الاسم"); return; }
+        var id = uid("p");
+        state.profiles.push({ id: id, name: name, role: b2.querySelector("#npRole").value.trim(), hospitalId: b2.querySelector("#npHosp").value });
+        state.store[id] = blankStore();
+        MK.save();
+        MK.closeSheet();
+        MK.switchProfile(id);
+        MK.toast("اتضاف البروفايل");
+      };
+    };
+  }
 
   /* ---------- الرئيسية ---------- */
   function countUp(el, to) {
@@ -351,15 +379,16 @@
       var dd = MK.allDepts().filter(function (x) { return x.id === topDept; })[0];
       topName = dd ? dd.name : "—";
     }
-    var prof = state.settings.profile || {};
-    var hello = prof.hospital ? prof.hospital : "أهلًا بيك";
+    var prof = MK.activeProfile();
+    var hosp = MK.activeHospital();
+    var hello = prof.name ? "أهلًا " + prof.name : "أهلًا بيك";
 
     root.innerHTML =
       '<section class="home">' +
       '<div class="brand-hero">' +
       '<div><p class="hello">' + MK.esc(hello) + "</p>" +
       "<h1>تأمين المنشآت الطبية</h1>" +
-      '<p class="brand-sub">Mo Khalefa Ai' + (prof.dept ? " · " + MK.esc(prof.dept) : "") + "</p></div>" +
+      '<p class="brand-sub">' + (hosp.name ? MK.esc(hosp.name) : "Mo Khalefa Ai") + (prof.role ? " · " + MK.esc(prof.role) : "") + "</p></div>" +
       "</div>" +
       '<div id="dueSlot"></div>' +
       '<div class="dash">' +
@@ -469,7 +498,9 @@
     body.querySelector("#cancelRound").onclick = MK.closeSheet;
     body.querySelector("#saveRound").onclick = function () {
       state.rounds.push({
-        id: "r" + Date.now(),
+        id: uid("r"),
+        hospitalId: MK.activeHospital().id,
+        profileId: MK.activeProfile().id,
         startedAt: cur.startedAt,
         endedAt: new Date().toISOString(),
         passed: Object.keys(cur.checks),
@@ -834,6 +865,7 @@
       function done() {
         state.incidents.push({
           id: id, type: type, dept: root.querySelector("#fDept").value,
+          hospitalId: MK.activeHospital().id, profileId: MK.activeProfile().id,
           place: root.querySelector("#fPlace").value.trim(),
           severity: sev, desc: desc, at: at,
           created: new Date().toISOString(), audioId: audioId

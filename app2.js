@@ -235,7 +235,23 @@
   /* ---------------- الإعدادات ---------------- */
   MK.views.settings = function (root) {
     var s = state.settings;
-    var prof = s.profile || {};
+    var hospRows = state.hospitals.map(function (h) {
+      return '<div class="row gap"><input class="input" data-hosp="' + h.id + '" value="' + esc(h.name) + '" placeholder="اسم المستشفى">' +
+        (state.hospitals.length > 1 ? '<button class="btn btn-text danger" type="button" data-delhosp="' + h.id + '">حذف</button>' : "") + "</div>";
+    }).join("");
+    var profRows = state.profiles.map(function (p) {
+      var on = p.id === state.activeId;
+      return '<div class="prof-edit' + (on ? " on" : "") + '">' +
+        '<div class="row-between"><b>' + esc(p.name || "بدون اسم") + (on ? ' <span class="mini-tag t-safety">الحالي</span>' : "") + "</b>" +
+        (state.profiles.length > 1 ? '<button class="btn btn-text danger" type="button" data-delprof="' + p.id + '">حذف</button>' : "") + "</div>" +
+        '<div class="row gap"><input class="input" data-pname="' + p.id + '" value="' + esc(p.name) + '" placeholder="الاسم">' +
+        '<input class="input" data-prole="' + p.id + '" value="' + esc(p.role || "") + '" placeholder="الدور / القسم"></div>' +
+        '<select class="input" data-phosp="' + p.id + '">' +
+        state.hospitals.map(function (h) { return '<option value="' + h.id + '"' + (h.id === p.hospitalId ? " selected" : "") + ">" + esc(h.name || "منشأة بدون اسم") + "</option>"; }).join("") +
+        "</select>" +
+        (on ? "" : '<button class="btn btn-ghost2 btn-block" type="button" data-switch="' + p.id + '">بدّل لهذا البروفايل</button>') +
+        "</div>";
+    }).join("");
     var times = (s.times || []).map(function (t, i) {
       return '<div class="row-between gap"><input class="input time" type="time" value="' + t + '" data-time="' + i + '">' +
         '<button class="btn btn-text danger" type="button" data-deltime="' + i + '">حذف</button></div>';
@@ -263,10 +279,12 @@
     }).join("");
 
     root.innerHTML = '<section class="pad">' +
-      '<div class="card"><h3>' + ico("home") + " منشأتك</h3>" +
-      '<div class="row gap"><input class="input" id="pfHospital" placeholder="اسم المستشفى" value="' + esc(prof.hospital || "") + '">' +
-      '<input class="input" id="pfDept" placeholder="القسم" value="' + esc(prof.dept || "") + '"></div>' +
-      '<button class="btn btn-ghost2 btn-block" id="pfSave" type="button">حفظ</button></div>' +
+      '<div class="card"><h3>' + ico("home") + " المستشفيات</h3>" + hospRows +
+      '<button class="btn btn-ghost2 btn-block" id="addHosp" type="button">' + ico("plus") + " ضيف مستشفى</button></div>" +
+
+      '<div class="card"><h3>' + ico("gear") + " البروفايلات</h3>" + profRows +
+      '<button class="btn btn-ghost2 btn-block" id="addProf" type="button">' + ico("plus") + " ضيف بروفايل</button>" +
+      '<p class="tiny-note">كل بروفايل ليه جولاته وحوادثه وتقاريره لوحده على نفس الجهاز.</p></div>' +
 
       '<div class="card"><h3>' + ico("qr") + " الأقسام والنقاط</h3>" +
       '<p class="muted">اختار القسم عشان تخفي أو تضيف نقاط. أي حاجة مش موجودة في مستشفاك تخفيها.</p>' +
@@ -290,6 +308,8 @@
 
       '<div class="card"><h3>' + ico("copy") + " بياناتك</h3>" +
       '<button class="btn btn-ghost2 btn-block" id="exportAll" type="button">صدّر نسخة من كل البيانات</button>' +
+      '<label class="btn btn-ghost2 btn-block" for="importFile">استورد نسخة JSON</label>' +
+      '<input type="file" id="importFile" accept="application/json,.json" hidden>' +
       '<button class="btn btn-ghost2 btn-block" id="themeBtn" type="button">' + ico("gear") + " " + (document.documentElement.getAttribute("data-theme") === "dark" ? "الوضع النهاري" : "الوضع الليلي") + "</button>" +
       '<button class="btn btn-text danger btn-block" id="clearAll" type="button">امسح كل البيانات</button></div>' +
 
@@ -299,15 +319,68 @@
       '<p class="warn-line">' + esc(DISCLAIMER) + "</p></div>" +
       "</section>";
 
-    /* منشأتك */
-    root.querySelector("#pfSave").onclick = function () {
-      s.profile = {
-        hospital: root.querySelector("#pfHospital").value.trim(),
-        dept: root.querySelector("#pfDept").value.trim(),
-        done: true
+    /* المستشفيات والبروفايلات */
+    root.querySelectorAll("[data-hosp]").forEach(function (inp) {
+      inp.onchange = function () {
+        var h = state.hospitals.filter(function (x) { return x.id === inp.dataset.hosp; })[0];
+        if (h) { h.name = inp.value.trim(); MK.save(); MK.toast("اتحفظ اسم المستشفى"); }
       };
-      MK.save(); MK.toast("اتحفظ");
+    });
+    root.querySelector("#addHosp").onclick = function () {
+      state.hospitals.push({ id: MK.uid("h"), name: "مستشفى جديد" });
+      MK.save(); MK.render();
     };
+    root.querySelectorAll("[data-delhosp]").forEach(function (b) {
+      b.onclick = function () {
+        if (state.profiles.some(function (p) { return p.hospitalId === b.dataset.delhosp; })) {
+          MK.toast("فيه بروفايل مربوط بالمستشفى ده"); return;
+        }
+        state.hospitals = state.hospitals.filter(function (h) { return h.id !== b.dataset.delhosp; });
+        MK.save(); MK.render();
+      };
+    });
+    root.querySelectorAll("[data-pname]").forEach(function (inp) {
+      inp.onchange = function () {
+        var p = state.profiles.filter(function (x) { return x.id === inp.dataset.pname; })[0];
+        if (p) { p.name = inp.value.trim(); MK.save(); MK.toast("اتحفظ"); MK.refreshProfileBtn(); }
+      };
+    });
+    root.querySelectorAll("[data-prole]").forEach(function (inp) {
+      inp.onchange = function () {
+        var p = state.profiles.filter(function (x) { return x.id === inp.dataset.prole; })[0];
+        if (p) { p.role = inp.value.trim(); MK.save(); MK.toast("اتحفظ"); }
+      };
+    });
+    root.querySelectorAll("[data-phosp]").forEach(function (sel) {
+      sel.onchange = function () {
+        var p = state.profiles.filter(function (x) { return x.id === sel.dataset.phosp; })[0];
+        if (p) { p.hospitalId = sel.value; MK.save(); MK.toast("اتحفظ"); }
+      };
+    });
+    root.querySelectorAll("[data-switch]").forEach(function (b) {
+      b.onclick = function () { MK.switchProfile(b.dataset.switch); MK.toast("اتبدّل البروفايل"); };
+    });
+    root.querySelector("#addProf").onclick = function () {
+      var id = MK.uid("p");
+      state.profiles.push({ id: id, name: "بروفايل جديد", role: "", hospitalId: MK.activeHospital().id });
+      state.store[id] = { rounds: [], current: null, incidents: [], best: 0, customDepts: [], customPoints: [], settings: null };
+      MK.save();
+      MK.switchProfile(id);
+      MK.toast("اتضاف بروفايل — عدّل اسمه فوق");
+    };
+    root.querySelectorAll("[data-delprof]").forEach(function (b) {
+      b.onclick = function () {
+        if (!confirm("تحذف البروفايل وكل بياناته من الجهاز؟")) return;
+        var id = b.dataset.delprof;
+        state.profiles = state.profiles.filter(function (p) { return p.id !== id; });
+        delete state.store[id];
+        if (state.activeId === id) {
+          state.activeId = state.profiles[0].id;
+          MK.hydrate();
+        }
+        MK.save(); MK.render(); MK.toast("اتحذف");
+      };
+    });
 
     /* أقسام */
     root.querySelectorAll("[data-dept]").forEach(function (b) {
@@ -370,8 +443,28 @@
       });
     };
     root.querySelector("#exportAll").onclick = function () {
-      MK.download("ta2min-data-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(state, null, 2));
+      MK.download("ta2min-data-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({
+        app: "ta2min", version: 2, exportedAt: new Date().toISOString(),
+        hospitals: state.hospitals, profiles: state.profiles, activeId: state.activeId, store: state.store
+      }, null, 2));
       MK.toast("اتنزّلت نسخة");
+    };
+    root.querySelector("#importFile").onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var d = JSON.parse(r.result);
+          if (!d || !Array.isArray(d.hospitals) || !Array.isArray(d.profiles) || !d.store) throw new Error("bad");
+          if (!confirm("هيتم استبدال كل البيانات الحالية بالنسخة دي. متأكد؟")) return;
+          localStorage.setItem("mkai.app.v2", JSON.stringify({
+            hospitals: d.hospitals, profiles: d.profiles, activeId: d.activeId, store: d.store
+          }));
+          location.reload();
+        } catch (err) { MK.toast("الملف مش نسخة صالحة"); }
+      };
+      r.readAsText(f);
     };
     root.querySelector("#themeBtn").onclick = function () { MK.toggleTheme(); MK.render(); };
     root.querySelector("#clearAll").onclick = function () {
