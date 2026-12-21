@@ -877,7 +877,7 @@
       "\nوقت الحادث: " + MK.fmtDate(i.at) + " — " + MK.fmtTime(i.at) +
       "\nالخطورة: " + sevLabel(i.severity) +
       "\nالوصف: " + i.desc +
-      "\n\nمصدر البلاغ: تطبيق «تأمين المنشآت الطبية» — Mo Khalefa Ai";
+      "\n\nمصدر البلاغ: تطبيق «الدرع لتأمين المستشفيات» — Mo Khalefa Ai";
   }
 
   function escalation(id) {

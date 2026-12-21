@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}iframe{border:0;display:block}</style></head>
+<body>
+<iframe id="m" src="index.html?h=1#/home" style="width:390px;height:844px"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const route = q.get('r') || 'home';
+const seed = q.get('seed') === '1';
+const m = document.getElementById('m');
+const later = (ms, fn) => setTimeout(fn, ms);
+m.onload = function () {
+  later(3400, function () {
+    const w = m.contentWindow;
+    const st = w.document.createElement('style');
+    st.textContent = '*{animation:none!important;transition:none!important}';
+    w.document.head.appendChild(st);
+    w.document.querySelectorAll('.lockwrap,.lockbox').forEach(e => e.remove());
+    const skip = Array.from(w.document.querySelectorAll('button,a')).find(b => b.textContent.trim() === 'تخطي');
+    if (skip) skip.click();
+    later(400, function () {
+      try {
+        const s = w.MK.state;
+        s.profiles[0].name = s.profiles[0].name || 'محمد خليفة';
+        s.hospitals[0].name = s.hospitals[0].name || 'مستشفى النور';
+        if (seed) {
+          const now = new Date(), inc = now.getTime() - 2 * 3600 * 1000;
+          s.incidents = [{ id: 'i' + Date.now(), type: 'security', dept: 'ent',
+            hospital_id: s.hospitals[0].id, profile_id: s.profiles[0].id,
+            place: 'سلم العناية', severity: 'mid', desc: 'وقع اهل مريض',
+            at: new Date(inc).toISOString(), created: now.toISOString(), audioId: null }];
+        }
+        w.MK.save();
+      } catch (e) {}
+      w.location.hash = '#/' + route;
+      later(900, function () {
+        if (q.get('esc') === '1') {
+          const b = w.document.querySelector('[data-esc]');
+          if (b) b.click();
+        }
+        later(600, function () { w.scrollTo(0, w.document.body.scrollHeight); });
+      });
+    });
+  });
+};
+</script></body></html>
