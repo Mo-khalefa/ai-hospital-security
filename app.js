@@ -36,7 +36,8 @@
     play: '<path d="M8 5.5 18 12 8 18.5v-13Z"/>',
     bell: '<path d="M12 4a5 5 0 0 0-5 5v4l-1.5 3h13L17 13V9a5 5 0 0 0-5-5Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8.2v.2"/>',
-    trend: '<path d="M4 17l5-6 4 3 6-8"/><path d="M15 6h4v4"/>'
+    trend: '<path d="M4 17l5-6 4 3 6-8"/><path d="M15 6h4v4"/>',
+    download: '<path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19h14"/>'
   };
   MK.ico = function (name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.info) + "</svg>";
@@ -534,6 +535,9 @@
       '<div class="quick-links">' +
       '<a href="#/summary">ملخص الموضوع</a><a href="#/analytics">تحليل الحوادث</a><a href="#/history">سجل الجولات</a>' +
       "</div>" +
+      (location.protocol === "http:" || location.protocol === "https:"
+        ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
+        : "") +
       '<p class="tiny-note">' + MK.esc(DISCLAIMER) + "</p>" +
       "</section>";
 
