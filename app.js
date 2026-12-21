@@ -130,6 +130,13 @@
 
   function hydrate() {
     var x = state.store[state.activeId];
+    if (!x) x = state.store[state.activeId] = blankStore();
+    // a profile created in this session starts with a bare store; normalise it here
+    x.settings = Object.assign(blankSettings(), x.settings || {});
+    x.rounds = Array.isArray(x.rounds) ? x.rounds : [];
+    x.incidents = Array.isArray(x.incidents) ? x.incidents : [];
+    x.customDepts = Array.isArray(x.customDepts) ? x.customDepts : [];
+    x.customPoints = Array.isArray(x.customPoints) ? x.customPoints : [];
     state.rounds = x.rounds;
     state.current = x.current;
     state.incidents = x.incidents;
@@ -175,30 +182,40 @@
   };
 
   /* ---------- الأقسام والنقاط ---------- */
-  MK.allDepts = function () {
-    var custom = (state.customDepts || []).map(function (d) {
+  /* set: "std" (أمن/سلامة/سيبراني) أو "quality" (جولة جودة) */
+  MK.roundSet = function () {
+    return (state.current && state.current.type === "quality") ? "quality" : "std";
+  };
+  MK.allDepts = function (set) {
+    var q = set === "quality";
+    var custom = q ? [] : (state.customDepts || []).map(function (d) {
       return { id: d.id, name: d.name, icon: d.icon || "list", custom: true, points: [] };
     });
-    var depts = DEPARTMENTS.concat(custom);
+    var base = (q ? QUALITY_DEPARTMENTS : DEPARTMENTS).map(function (d) {
+      return { id: d.id, name: d.name, icon: d.icon, points: d.points.slice() };
+    });
+    var depts = base.concat(custom);
     (state.customPoints || []).forEach(function (p) {
+      if (!!p.q !== q) return;
       var d = depts.filter(function (x) { return x.id === p.dept; })[0];
       if (d) d.points = d.points.concat([{ id: p.id, t: p.t, type: p.type, high: !!p.high, custom: true }]);
     });
     return depts;
   };
-  MK.visibleDepts = function () {
+  MK.visibleDepts = function (set) {
     var hidD = state.settings.hiddenDepts || [];
     var hidP = state.settings.hiddenPoints || [];
-    return MK.allDepts().map(function (d) {
+    var pre = set === "quality" ? "q:" : "";
+    return MK.allDepts(set).map(function (d) {
       return {
         id: d.id, name: d.name, icon: d.icon, custom: !!d.custom,
         points: d.points.filter(function (p) { return hidP.indexOf(p.id) < 0; })
       };
-    }).filter(function (d) { return hidD.indexOf(d.id) < 0 && d.points.length > 0; });
+    }).filter(function (d) { return hidD.indexOf(pre + d.id) < 0 && d.points.length > 0; });
   };
-  MK.allPoints = function () {
+  MK.allPoints = function (set) {
     var out = [];
-    MK.visibleDepts().forEach(function (d) {
+    MK.visibleDepts(set).forEach(function (d) {
       d.points.forEach(function (p) {
         out.push({
           id: p.id,
@@ -213,9 +230,12 @@
   MK.pointByCode = function (code) {
     var c = String(code || "").trim().toUpperCase().replace(/\s+/g, "");
     if (c.indexOf("MKAI-") === 0) c = c.slice(5);
-    var all = MK.allPoints();
-    for (var i = 0; i < all.length; i++) {
-      if (all[i].id.toUpperCase() === c) return all[i];
+    var sets = [MK.allPoints("std"), MK.allPoints("quality")];
+    for (var s2 = 0; s2 < sets.length; s2++) {
+      var all = sets[s2];
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id.toUpperCase() === c) return all[i];
+      }
     }
     return null;
   };
@@ -705,8 +725,9 @@
   /* ---------- الجولة ---------- */
   MK.views.round = function (root) {
     var cur = state.current;
-    var depts = MK.visibleDepts();
-    var all = MK.allPoints();
+    var set = MK.roundSet();
+    var depts = MK.visibleDepts(set);
+    var all = MK.allPoints(set);
     var total = all.length;
     var done = cur ? all.filter(function (p) { return cur.checks[p.code]; }).length : 0;
     var pct = total ? Math.round((done / total) * 100) : 0;
@@ -775,7 +796,7 @@
   function finishRound() {
     var cur = state.current;
     if (!cur) return;
-    var all = MK.allPoints();
+    var all = MK.allPoints(MK.roundSet());
     var done = all.filter(function (p) { return cur.checks[p.code]; }).length;
     var missed = all.filter(function (p) { return !cur.checks[p.code]; });
     var highMissed = missed.filter(function (p) { return p.high; });
@@ -812,7 +833,7 @@
   }
 
   MK.views.roundDept = function (root, id) {
-    var d = MK.visibleDepts().filter(function (x) { return x.id === id; })[0];
+    var d = MK.visibleDepts(MK.roundSet()).filter(function (x) { return x.id === id; })[0];
     if (!d) { MK.go("round"); return; }
     var cur = state.current;
     var rows = d.points.map(function (p) {
@@ -950,19 +971,28 @@
         stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { } });
         return;
       }
-      scanStream = stream;
-      video.srcObject = stream;
-      var pl = video.play();
-      if (pl && pl.catch) pl.catch(function () { });
-      scanTimer = setInterval(function () {
-        detector.detect(video).then(function (codes) {
-          if (codes && codes.length) {
-            var raw = codes[0].rawValue || "";
-            MK.stopScan();
-            MK._verifyCode && MK._verifyCode(raw);
-          }
-        }).catch(function () { });
-      }, 700);
+      // once the camera is open, any failure here must release it again
+      try {
+        scanStream = stream;
+        video.srcObject = stream;
+        var pl = video.play();
+        if (pl && pl.catch) pl.catch(function () { });
+        scanTimer = setInterval(function () {
+          detector.detect(video).then(function (codes) {
+            if (codes && codes.length) {
+              var raw = codes[0].rawValue || "";
+              MK.stopScan();
+              MK._verifyCode && MK._verifyCode(raw);
+            }
+          }).catch(function () { });
+        }, 700);
+      } catch (err) {
+        try { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e2) { } }); } catch (e3) { }
+        scanStream = null;
+        if (token === scanToken && slot.isConnected) {
+          slot.innerHTML = '<p class="warn">مش قادر أشغّل الكاميرا — اكتب الكود القصير بدل المسح.</p>';
+        }
+      }
     }).catch(function () {
       if (token !== scanToken) return;
       slot.innerHTML = '<p class="warn">مش قادر أفتح الكاميرا — اكتب الكود القصير بدل المسح، أو فعّل إذن الكاميرا من إعدادات الموبايل.</p>';
@@ -1115,7 +1145,8 @@
   var ROUND_TYPES = {
     health: { label: "جولة صحية", short: "صحية", icon: "heart", sub: "مرور على النظافة والتعقيم وسلامة المريض" },
     security: { label: "جولة أمنية", short: "أمنية", icon: "shield", sub: "الأبواب والكاميرات والتحكم في الدخول" },
-    safety: { label: "جولة سلامة مهنية", short: "سلامة مهنية", icon: "mask", sub: "مخاطر العمل والأجهزة والمواد والوقاية" }
+    safety: { label: "جولة سلامة مهنية", short: "سلامة مهنية", icon: "mask", sub: "مخاطر العمل والأجهزة والمواد والوقاية" },
+    quality: { label: "جولة جودة", short: "جودة", icon: "check", sub: "مكافحة العدوى وسلامة المريض والتوثيق والأدوية ورضا المرضى" }
   };
   MK.ROUND_TYPES = ROUND_TYPES;
   MK.roundType = function (r) {

@@ -427,6 +427,7 @@ textarea.input{resize:vertical;line-height:1.6}
 .t-cyber{background:rgba(15,76,129,.12);color:#0f4c81}
 .t-safety{background:rgba(138,75,0,.14);color:var(--warn)}
 .t-health{background:rgba(18,153,127,.14);color:var(--accent)}
+.t-quality{background:rgba(201,162,39,.16);color:#8a6d10}
 .t-high{background:rgba(179,38,30,.12);color:var(--danger)}
 [data-theme="dark"] .t-cyber{color:#8cc4f0}
 .point.high{border-inline-start:3px solid var(--danger)}

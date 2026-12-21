@@ -255,6 +255,8 @@
   };
 
   /* ---------------- الإعدادات ---------------- */
+  var settingsDeptSet = "std";
+
   MK.views.settings = function (root) {
     var s = state.settings;
     var hospRows = state.hospitals.map(function (h) {
@@ -289,9 +291,10 @@
     }).join("");
 
     var hidD = s.hiddenDepts || [], hidP = s.hiddenPoints || [];
-    var deptRows = MK.allDepts().map(function (d) {
+    var deptSet = settingsDeptSet;
+    var deptRows = MK.allDepts(deptSet).map(function (d) {
       var hiddenCount = d.points.filter(function (p) { return hidP.indexOf(p.id) >= 0; }).length;
-      var off = hidD.indexOf(d.id) >= 0;
+      var off = hidD.indexOf((deptSet === "quality" ? "q:" : "") + d.id) >= 0;
       return '<button class="dept-row static' + (off ? " off" : "") + '" type="button" data-dept="' + d.id + '">' +
         '<span class="dept-ico">' + ico(d.icon) + "</span>" +
         '<span class="dept-txt"><b>' + esc(d.name) + "</b><small>" +
@@ -309,9 +312,13 @@
       '<p class="tiny-note">كل بروفايل ليه جولاته وحوادثه وتقاريره لوحده على نفس الجهاز.</p></div>' +
 
       '<div class="card"><h3>' + ico("qr") + " الأقسام والنقاط</h3>" +
+      '<div class="chips-row" id="deptSetChips">' +
+      '<button class="chip-btn' + (deptSet === "std" ? " on" : "") + '" type="button" data-dset="std">جولات الأمن والسلامة</button>' +
+      '<button class="chip-btn' + (deptSet === "quality" ? " on" : "") + '" type="button" data-dset="quality">جولة الجودة</button>' +
+      "</div>" +
       '<p class="muted">اختار القسم عشان تخفي أو تضيف نقاط. أي حاجة مش موجودة في مستشفاك تخفيها.</p>' +
       '<div class="dept-list">' + deptRows + "</div>" +
-      '<button class="btn btn-ghost2 btn-block" id="addDept" type="button">' + ico("plus") + " ضيف قسم</button></div>" +
+      (deptSet === "quality" ? "" : '<button class="btn btn-ghost2 btn-block" id="addDept" type="button">' + ico("plus") + " ضيف قسم</button>") + "</div>" +
 
       '<div class="card"><h3>' + ico("clock") + " مواعيد الجولات</h3>" +
       '<p class="muted">التطبيق ينبّهك إن في جولة مستحقة في المواعيد دي.</p>' + times +
@@ -420,10 +427,14 @@
     });
 
     /* أقسام */
-    root.querySelectorAll("[data-dept]").forEach(function (b) {
-      b.onclick = function () { deptSheet(b.dataset.dept); };
+    root.querySelectorAll("[data-dset]").forEach(function (b) {
+      b.onclick = function () { settingsDeptSet = b.dataset.dset; MK.render(); };
     });
-    root.querySelector("#addDept").onclick = function () {
+    root.querySelectorAll("[data-dept]").forEach(function (b) {
+      b.onclick = function () { deptSheet(b.dataset.dept, deptSet); };
+    });
+    var addDeptBtn = root.querySelector("#addDept");
+    if (addDeptBtn) addDeptBtn.onclick = function () {
       var body = MK.sheet("قسم جديد",
         '<label class="lbl" for="ndName">اسم القسم</label>' +
         '<input id="ndName" class="input" placeholder="مثال: العيادات الخارجية">' +
@@ -520,15 +531,17 @@
   };
 
   /* شيت إدارة نقاط القسم */
-  function deptSheet(deptId) {
+  function deptSheet(deptId, set) {
     var s = state.settings;
-    var d = MK.allDepts().filter(function (x) { return x.id === deptId; })[0];
+    var q = set === "quality";
+    var d = MK.allDepts(set).filter(function (x) { return x.id === deptId; })[0];
     if (!d) return;
     var hidD = s.hiddenDepts || [], hidP = s.hiddenPoints || [];
+    var deptKey = (q ? "q:" : "") + deptId;
     var body = MK.sheet(d.name, '<div id="ptList"></div>');
 
     function renderList() {
-      var off = hidD.indexOf(d.id) >= 0;
+      var off = hidD.indexOf(deptKey) >= 0;
       var rows = d.points.map(function (p) {
         var hidden = hidP.indexOf(p.id) >= 0;
         var tp = POINT_TYPES[p.type] || POINT_TYPES.safety;
@@ -552,13 +565,13 @@
           if (i >= 0) hidP.splice(i, 1); else hidP.push(id);
           s.hiddenPoints = hidP;
           MK.save();
-          d = MK.allDepts().filter(function (x) { return x.id === deptId; })[0];
+          d = MK.allDepts(set).filter(function (x) { return x.id === deptId; })[0];
           renderList();
         };
       });
       body.querySelector("#toggleDept").onclick = function () {
-        var i = hidD.indexOf(d.id);
-        if (i >= 0) hidD.splice(i, 1); else hidD.push(d.id);
+        var i = hidD.indexOf(deptKey);
+        if (i >= 0) hidD.splice(i, 1); else hidD.push(deptKey);
         s.hiddenDepts = hidD;
         MK.save(); renderList(); MK.render();
       };
@@ -594,11 +607,11 @@
         var t = body.querySelector("#npT").value.trim();
         if (!t) { MK.toast("اكتب نص النقطة"); return; }
         state.customPoints.push({
-          id: "p" + Date.now(), t: t, type: type,
-          high: body.querySelector("#npHigh").checked, dept: d.id
+          id: (q ? "qlp" : "p") + Date.now(), t: t, type: type,
+          high: body.querySelector("#npHigh").checked, dept: d.id, q: q
         });
         MK.save();
-        d = MK.allDepts().filter(function (x) { return x.id === deptId; })[0];
+        d = MK.allDepts(set).filter(function (x) { return x.id === deptId; })[0];
         renderList();
         MK.toast("اتضافت النقطة");
       };
