@@ -319,7 +319,7 @@
 
       '<div class="card"><h3>' + ico("info") + " عن التطبيق</h3>" +
       "<p><b>" + (window.BRAND ? BRAND.name + " · " + BRAND.ar : "The Shield Ai · الدرع") + "</b> — تطبيق تنظيمي لمحمد خليفة. بيساعدك تمشي جولات أمنية بنقاط تفتيش على أقسام المستشفى، تسجّل حوادث وملاحظات (نص أو صوت)، وتجهّز بلاغ أو تقرير وردية جاهز.</p>" +
-      '<p class="muted"><span dir="ltr" style="unicode-bidi:isolate">© 2027 Mo Khalefa Ai</span> · كل الحقوق محفوظة.</p>' +
+      '<p class="muted"><span dir="ltr" style="unicode-bidi:isolate">© 2027 ' + (window.BRAND ? BRAND.by : "Mo Khalefa Ai") + '</span> · كل الحقوق محفوظة.</p>' +
       '<a class="btn btn-ghost2 btn-block" href="https://wa.me/201094645454?text=' + encodeURIComponent("رأيي في تطبيق The Shield Ai إنه ") + '" target="_blank" rel="noopener">' + ico("bell") + " يهمني رأيك (واتساب)</a>" +
       '<p class="muted">كل البيانات — بما فيها التسجيلات الصوتية — على جهازك بس (localStorage + IndexedDB) ومفيش أي إرسال لأي سيرفر. التطبيق مش بيراقب كاميرات ولا بيحمي شبكة، وأي ربط بأنظمة المنشأة الرسمية محتاج موافقة إدارة المستشفى.</p>' +
       '<p class="warn-line">' + esc(DISCLAIMER) + "</p></div>" +
