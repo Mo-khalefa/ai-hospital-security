@@ -236,6 +236,7 @@
     summary: { title: "ملخص الموضوع", back: "home" },
     analytics: { title: "تحليل الحوادث", back: "home" },
     settings: { title: "إعدادات", back: "home" },
+    deck: { title: "العرض الأصلي", back: "settings" },
     multi: { title: "التشغيل في أكتر من مستشفى", back: "settings" },
     login: { title: "تسجيل الدخول", back: "multi" },
     training: { title: "تدريب", nav: "training" }
@@ -293,7 +294,7 @@
         setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400);
       }
       onboarding();
-    }, 1800);
+    }, 3000);
   });
 
   function onboarding() {
