@@ -542,7 +542,7 @@
       '<a href="#/summary">ملخص الموضوع</a><a href="#/analytics">تحليل الحوادث</a><a href="#/history">سجل الجولات</a>' +
       "</div>" +
       (!window.AndroidBridge
-        ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
+        ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi-e6230b3e.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
         : "") +
       '<p class="tiny-note">' + MK.esc(DISCLAIMER) + "</p>" +
       "</section>";
