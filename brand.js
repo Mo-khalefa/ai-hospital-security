@@ -1,13 +1,13 @@
 /* مكان واحد لاسم التطبيق: غيّر name/ar/by هنا وبس. */
 window.BRAND = {
-  name: "The Shield Ai",   /* الاسم الإنجليزي — بيظهر في الهيدر والسبلاش وعنوان الصفحة */
-  ar: "الدرع",             /* الاسم العربي — بيظهر تحت الاسم الإنجليزي */
+  name: "The Shield Ai — Hospitals",   /* الاسم الإنجليزي — بيظهر في الهيدر والسبلاش وعنوان الصفحة */
+  ar: "الدرع لتأمين المستشفيات",             /* الاسم العربي — بيظهر تحت الاسم الإنجليزي */
   by: "Mo Khalefa Ai"      /* سطر المصمم + الحقوق */
 };
 (function () {
   var B = window.BRAND;
   function apply() {
-    document.title = B.name + " — " + B.ar + " | تأمين المنشآت الطبية";
+    document.title = B.name + " | " + B.ar;
     Array.prototype.forEach.call(document.querySelectorAll("[data-brand]"), function (el) {
       var v = B[el.getAttribute("data-brand")];
       if (v) el.textContent = v;
