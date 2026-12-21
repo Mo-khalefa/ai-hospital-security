@@ -227,7 +227,7 @@
 
   var ROUTES = {
     home: { title: "تأمين المنشآت الطبية", nav: "home" },
-    round: { title: "جولة أمنية", nav: "round", back: "home" },
+    round: { title: "الجولة", nav: "round", back: "home" },
     roundDept: { title: "نقاط القسم", back: "round" },
     history: { title: "سجل الجولات", back: "round" },
     incidents: { title: "الحوادث والملاحظات", nav: "incidents" },
@@ -519,6 +519,12 @@
       '<p class="brand-sub">' + (hosp.name ? MK.esc(hosp.name) : "Mo Khalefa Ai") + (prof.role ? " · " + MK.esc(prof.role) : "") + "</p></div>" +
       "</div>" +
       '<div id="dueSlot"></div>' +
+      '<div class="type-chips">' +
+      Object.keys(ROUND_TYPES).map(function (k) {
+        var n = roundsToday.filter(function (r) { return MK.roundType(r).key === k; }).length;
+        return '<span class="mini-tag t-' + k + '">' + ROUND_TYPES[k].label + " " + MK.ar(n) + "</span>";
+      }).join("") +
+      "</div>" +
       '<div class="dash">' +
       statCard("st1", "جولات النهاردة", roundsToday.length) +
       statCard("st2", "نقاط اتعدّت النهاردة", pointsToday) +
@@ -535,7 +541,7 @@
       '<div class="quick-links">' +
       '<a href="#/summary">ملخص الموضوع</a><a href="#/analytics">تحليل الحوادث</a><a href="#/history">سجل الجولات</a>' +
       "</div>" +
-      (location.protocol === "http:" || location.protocol === "https:"
+      (!window.AndroidBridge
         ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
         : "") +
       '<p class="tiny-note">' + MK.esc(DISCLAIMER) + "</p>" +
@@ -588,7 +594,7 @@
 
     root.innerHTML = '<section class="pad">' +
       (cur
-        ? '<div class="card round-head"><div class="row-between"><span class="muted">بدأت ' + MK.fmtTime(cur.startedAt) + "</span><b>" + MK.ar(done) + " / " + MK.ar(total) + '</b></div><div class="bar big"><span style="width:' + pct + '%"></span></div><div class="row-between tiny"><span>' + MK.ar(pct) + '٪</span><span>فاضل ' + MK.ar(total - done) + '</span></div></div>'
+        ? '<div class="card round-head"><div class="row-between"><span class="muted"><span class="mini-tag t-' + MK.roundType(cur).key + '">' + MK.roundType(cur).meta.label + '</span>بدأت ' + MK.fmtTime(cur.startedAt) + "</span><b>" + MK.ar(done) + " / " + MK.ar(total) + '</b></div><div class="bar big"><span style="width:' + pct + '%"></span></div><div class="row-between tiny"><span>' + MK.ar(pct) + '٪</span><span>فاضل ' + MK.ar(total - done) + '</span></div></div>'
         : '<div class="card soft"><h2>ابدأ جولة جديدة</h2><p>' + MK.ar(total) + " نقطة تفتيش في " + MK.ar(depts.length) + " قسم. اختار القسم وعلّم كل نقطة بمسح كودها.</p></div>") +
       '<div class="dept-list">' + rows + "</div>" +
       '<div class="sticky-cta">' + (cur
@@ -601,13 +607,30 @@
       b.onclick = function () { MK.go("roundDept/" + b.dataset.dept); };
     });
     var st = root.querySelector("#startRound");
-    if (st) st.onclick = function () {
-      state.current = { startedAt: new Date().toISOString(), checks: {} };
-      MK.save(); render();
-    };
+    if (st) st.onclick = pickRoundType;
     var en = root.querySelector("#endRound");
     if (en) en.onclick = finishRound;
   };
+
+  function pickRoundType() {
+    var rows = Object.keys(ROUND_TYPES).map(function (k) {
+      var t = ROUND_TYPES[k];
+      return '<button class="dept-row" type="button" data-rt="' + k + '">' +
+        '<span class="dept-ico">' + MK.ico(t.icon) + "</span>" +
+        '<span class="dept-txt"><b>' + t.label + "</b><small>" + t.sub + "</small></span>" +
+        '<span class="big-arrow">›</span></button>';
+    }).join("");
+    var body = MK.sheet("نوع الجولة",
+      '<p class="muted">اختار نوع الجولة الأول. الجولة بتتسجل بنوعها في السجل والتحليل.</p>' + rows);
+    body.querySelectorAll("[data-rt]").forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.rt;
+        state.current = { startedAt: new Date().toISOString(), checks: {}, type: k };
+        MK.save(); MK.closeSheet(); render();
+        MK.toast("بدأت " + ROUND_TYPES[k].label);
+      };
+    });
+  }
 
   function finishRound() {
     var cur = state.current;
@@ -636,6 +659,7 @@
         updated_at: new Date().toISOString(),
         startedAt: cur.startedAt,
         endedAt: new Date().toISOString(),
+        type: cur.type || "security",
         passed: Object.keys(cur.checks),
         missed: missed.map(function (p) { return p.code; })
       });
@@ -779,8 +803,10 @@
     var list = state.rounds.slice().reverse().map(function (r) {
       var dur = new Date(r.endedAt) - new Date(r.startedAt);
       var missed = r.missed || [];
+      var rt = MK.roundType(r);
       return '<details class="card round-item">' +
-        "<summary><b>" + MK.fmtDate(r.endedAt) + "</b>" +
+        '<summary><span class="mini-tag t-' + rt.key + '">' + rt.meta.label + "</span>" +
+        "<b>" + MK.fmtDate(r.endedAt) + "</b>" +
         '<span class="muted">' + MK.fmtTime(r.startedAt) + " → " + MK.fmtTime(r.endedAt) + " · " + MK.fmtDur(dur) + "</span>" +
         '<span class="pill ' + (missed.length ? "warn" : "ok") + '">' + MK.ar((r.passed || []).length) + " اتعلمت · " + MK.ar(missed.length) + " فاتت</span>" +
         "</summary>" +
@@ -884,6 +910,18 @@
       "</article>";
   }
 
+  /* ---------- أنواع الجولات ---------- */
+  var ROUND_TYPES = {
+    health: { label: "جولة صحية", short: "صحية", icon: "heart", sub: "مرور على النظافة والتعقيم وسلامة المريض" },
+    security: { label: "جولة أمنية", short: "أمنية", icon: "shield", sub: "الأبواب والكاميرات والتحكم في الدخول" },
+    safety: { label: "جولة سلامة مهنية", short: "سلامة مهنية", icon: "mask", sub: "مخاطر العمل والأجهزة والمواد والوقاية" }
+  };
+  MK.ROUND_TYPES = ROUND_TYPES;
+  MK.roundType = function (r) {
+    var k = (r && r.type) || "security";
+    return { key: k, meta: ROUND_TYPES[k] || ROUND_TYPES.security };
+  };
+
   /* ---------- بلاغ جاهز ---------- */
   function profTag() {
     try {
@@ -892,6 +930,8 @@
       return n ? " — البروفايل: " + n : "";
     } catch (e) { return ""; }
   }
+
+  MK.profTag = profTag;
 
   function reportText(i) {
     var t = TYPES[i.type] || TYPES.security;

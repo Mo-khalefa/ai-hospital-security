@@ -121,7 +121,8 @@
     var rounds = state.rounds.filter(function (r) { return new Date(r.endedAt).getTime() >= sinceMs; });
     var passed = rounds.reduce(function (a, r) { return a + (r.passed || []).length; }, 0);
     var missed = rounds.reduce(function (a, r) { return a + ((r.missed || []).length); }, 0);
-    return { inc: inc, rounds: rounds, passed: passed, missed: missed };
+    var byRoundType = countBy(rounds, function (r) { return MK.roundType(r).key; });
+    return { inc: inc, rounds: rounds, passed: passed, missed: missed, byRoundType: byRoundType };
   }
 
   function deptName(id) {
@@ -137,6 +138,11 @@
     var lines = [];
     lines.push("تقرير " + label + " — " + MK.fmtDate(new Date().toISOString()) + " " + MK.fmtTime(new Date().toISOString()));
     lines.push("الجولات: " + ar(d.rounds.length) + " · نقاط اتعدّت: " + ar(d.passed) + " · نقاط فاتت: " + ar(d.missed));
+    if (d.rounds.length) {
+      lines.push("الجولات حسب النوع: " + Object.keys(MK.ROUND_TYPES).map(function (k) {
+        return MK.ROUND_TYPES[k].label + " " + ar((d.byRoundType || {})[k] || 0);
+      }).join(" — "));
+    }
     lines.push("الحوادث والملاحظات: " + ar(d.inc.length));
     if (d.inc.length) {
       lines.push("حسب النوع: " + Object.keys(byType).map(function (k) { return k + " " + ar(byType[k]); }).join(" — "));
@@ -150,7 +156,7 @@
       });
     }
     lines.push("");
-    lines.push("المصدر: تطبيق «تأمين المنشآت الطبية» — Mo Khalefa Ai");
+    lines.push("المصدر: تطبيق «الدرع لتأمين المستشفيات»" + (MK.profTag ? MK.profTag() : ""));
     return lines.join("\n");
   }
 
@@ -210,6 +216,14 @@
     var shift = rangeData(Date.now() - 12 * 3600000);
     var week = rangeData(Date.now() - 7 * 86400000);
 
+    var rTypes = MK.ROUND_TYPES, rBy = countBy(state.rounds, function (r) { return MK.roundType(r).key; });
+    var rMax = Math.max.apply(null, Object.keys(rTypes).map(function (k) { return rBy[k] || 0; }).concat([1]));
+    var roundRows = Object.keys(rTypes).map(function (k) {
+      var n = rBy[k] || 0;
+      return '<div class="stat-row"><span class="mini-tag t-' + k + '">' + rTypes[k].label + "</span>" +
+        '<span class="stat-bar"><span style="width:' + Math.round((n / rMax) * 100) + '%"></span></span><b>' + ar(n) + "</b></div>";
+    }).join("");
+
     root.innerHTML = '<section class="pad">' +
       '<div class="card soft"><h2>تحليل الحوادث</h2><p>كل الأرقام من البيانات المحفوظة على جهازك.</p></div>' +
       mapBlocks() +
@@ -218,6 +232,7 @@
       '<div class="card stat"><span>أكثر وقت تكرارًا</span><b>' + (hw ? esc(hw.text) : "—") + "</b><small>" + (hw ? ar(hw.n) + " حادث" : "مفيش بيانات") + "</small></div>" +
       "</div>" +
       '<div class="card"><h3>عدد الحوادث لكل نوع</h3>' + typeRows + "</div>" +
+      '<div class="card"><h3>الجولات حسب النوع</h3>' + roundRows + "</div>" +
       repCard("shift", "وردية (آخر ١٢ ساعة)", shift) +
       repCard("week", "أسبوعي (آخر ٧ أيام)", week) +
       '<p class="tiny-note">' + esc(DISCLAIMER) + "</p>" +
