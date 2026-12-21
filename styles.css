@@ -580,3 +580,23 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;paddi
 body.has-upd{padding-top:52px}
 .demo-dev{margin:10px 0 4px;font-size:.85rem;color:var(--muted);direction:ltr;text-align:center}
 .lockbox.demo h2{font-size:1.05rem}
+
+/* بوليش: الكيبورد والشاشات القصيرة */
+html{scroll-padding-bottom:calc(var(--nav-h) + 120px)}
+body{scroll-padding-bottom:calc(var(--nav-h) + 120px)}
+.input,textarea,select{scroll-margin-bottom:calc(var(--nav-h) + 140px)}
+.keyboard-open .sticky-cta{display:none}
+.keyboard-open body,body.keyboard-open{padding-bottom:calc(var(--nav-h) + 8px)}
+@media (max-height:640px){
+  .brand-hero h1{font-size:1.15rem}
+  .stat-card b{font-size:1.1rem}
+  .btn-xl{padding:12px}
+  .lockbox{max-height:88vh;overflow:auto}
+}
+@media (min-width:520px){
+  .pad,.home{max-width:560px;margin-inline:auto}
+}
+/* بوليش: أزرار الإجراءات على الشاشات الضيقة */
+.capa .inc-actions{display:flex;flex-wrap:wrap;gap:8px}
+.capa .inc-actions .btn{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:.86rem;padding:10px 10px}
+@media (max-width:410px){ .capa .inc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px} .capa .inc-actions .btn:last-child{grid-column:1 / -1} }
