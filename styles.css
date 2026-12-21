@@ -523,3 +523,7 @@ body{background:var(--bg);color:var(--text)}
 .bar span{background:linear-gradient(90deg,var(--gold),var(--gold-2))}
 .stat-card b{color:var(--gold)}
 [data-theme="dark"] .stat-card b{color:var(--gold-2)}
+
+/* وضوح الرسم والخطوط على الشاشات العالية (بدون أي تغيير في التخطيط) */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+svg{shape-rendering:geometricPrecision}
