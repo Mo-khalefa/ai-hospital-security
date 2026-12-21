@@ -868,6 +868,14 @@
   }
 
   /* ---------- بلاغ جاهز ---------- */
+  function profTag() {
+    try {
+      var p = MK.activeProfile();
+      var n = p && p.name ? String(p.name).trim() : "";
+      return n ? " — البروفايل: " + n : "";
+    } catch (e) { return ""; }
+  }
+
   function reportText(i) {
     var t = TYPES[i.type] || TYPES.security;
     var rep = i.created || i.at;
@@ -877,7 +885,7 @@
       "\nوقت الحادث: " + MK.fmtDate(i.at) + " — " + MK.fmtTime(i.at) +
       "\nالخطورة: " + sevLabel(i.severity) +
       "\nالوصف: " + i.desc +
-      "\n\nمصدر البلاغ: تطبيق «الدرع لتأمين المستشفيات» — Mo Khalefa Ai";
+      "\n\nمصدر البلاغ: تطبيق «الدرع لتأمين المستشفيات»" + profTag();
   }
 
   function escalation(id) {
