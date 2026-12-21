@@ -302,22 +302,31 @@
     var h = MK.activeHospital();
     if (p.name || h.name) return;
     var body = MK.sheet("أهلًا بيك",
-      '<p class="muted">ثلاث خانات اختيارية عشان التطبيق يبقى على مقاسك. تقدر تعدّلها في أي وقت من الإعدادات.</p>' +
+      '<p class="muted">اكتب اسمك على الأقل عشان التطبيق يبقى على مقاسك. الباقي اختياري، وتقدر تعدّله في أي وقت من الإعدادات.</p>' +
       '<label class="lbl" for="obH">اسم المستشفى</label>' +
       '<input id="obH" class="input" placeholder="مثال: مستشفى ...">' +
       '<label class="lbl" for="obN">اسمك</label>' +
       '<input id="obN" class="input" placeholder="اسمك أو اسمك المختصر">' +
+      '<p class="field-err" id="obNErr" hidden>اكتب اسمك الأول عشان تكمل.</p>' +
       '<label class="lbl" for="obD">الدور / القسم</label>' +
       '<input id="obD" class="input" placeholder="مثال: أمن — وردية ليلية">' +
-      '<button class="btn btn-primary btn-block" id="obSave" type="button">ابدأ</button>' +
-      '<button class="btn btn-text" id="obSkip" type="button">تخطي</button>');
+      '<button class="btn btn-primary btn-block" id="obSave" type="button">ابدأ</button>', { locked: true });
+    var inN = body.querySelector("#obN"), errN = body.querySelector("#obNErr");
+    function clearErr() { errN.hidden = true; inN.classList.remove("bad"); }
+    inN.addEventListener("input", clearErr);
     body.querySelector("#obSave").onclick = function () {
+      var nm = inN.value.trim();
+      if (!nm) {
+        errN.hidden = false;
+        inN.classList.add("bad");
+        inN.focus();
+        return;
+      }
       h.name = body.querySelector("#obH").value.trim();
-      p.name = body.querySelector("#obN").value.trim();
+      p.name = nm;
       p.role = body.querySelector("#obD").value.trim();
       MK.save(); MK.closeSheet(); render();
     };
-    body.querySelector("#obSkip").onclick = MK.closeSheet;
   }
 
   /* ---------- بروفايلات ---------- */
@@ -401,14 +410,18 @@
 
   /* ---------- شيت / مودال ---------- */
   var sheetWrap = document.getElementById("sheetWrap");
-  MK.sheet = function (title, html) {
+  MK.sheet = function (title, html, opts) {
+    var locked = !!(opts && opts.locked);
     sheetWrap.innerHTML = '<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-modal="true">' +
-      '<div class="sheet-head"><h3>' + MK.esc(title) + '</h3><button class="icon-btn" id="sheetClose" type="button" aria-label="إغلاق">✕</button></div>' +
+      '<div class="sheet-head"><h3>' + MK.esc(title) + '</h3>' +
+      (locked ? "" : '<button class="icon-btn" id="sheetClose" type="button" aria-label="إغلاق">✕</button>') + '</div>' +
       '<div class="sheet-body">' + html + "</div></div>";
     sheetWrap.classList.add("open");
     document.body.classList.add("no-scroll");
-    sheetWrap.querySelector("#sheetClose").onclick = MK.closeSheet;
-    sheetWrap.querySelector(".sheet-bg").onclick = MK.closeSheet;
+    if (!locked) {
+      sheetWrap.querySelector("#sheetClose").onclick = MK.closeSheet;
+      sheetWrap.querySelector(".sheet-bg").onclick = MK.closeSheet;
+    }
     return sheetWrap.querySelector(".sheet-body");
   };
   MK.closeSheet = function () {
