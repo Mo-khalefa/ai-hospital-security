@@ -271,6 +271,10 @@
     window.scrollTo(0, 0);
     if (view) view(app, r.param);
     else MK.views.home(app);
+    var ft = document.createElement("div");
+    ft.className = "app-footer";
+    ft.textContent = "© 2027 Mo Khalefa Ai";
+    app.appendChild(ft);
     if (MK.refreshProfileBtn) MK.refreshProfileBtn();
     updateBanners();
   }

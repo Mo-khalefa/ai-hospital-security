@@ -527,3 +527,21 @@ body{background:var(--bg);color:var(--text)}
 /* وضوح الرسم والخطوط على الشاشات العالية (بدون أي تغيير في التخطيط) */
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 svg{shape-rendering:geometricPrecision}
+
+/* الفوتر وحقوق النشر */
+.app-footer{text-align:center;font-size:11.5px;color:var(--muted);opacity:.7;padding:8px 0 18px;letter-spacing:.2px}
+/* قفل البروفايل */
+.lockwrap{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:18px;overflow:auto}
+.lockbox{width:100%;max-width:360px;text-align:center}
+.lock-logo{width:64px;height:64px;border-radius:16px;margin:0 auto 10px;display:block}
+.lockbox h2{font-size:20px;margin:0 0 4px}
+.lock-list{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.lock-dots{display:flex;gap:12px;justify-content:center;margin:18px 0 4px}
+.lock-dots i{width:14px;height:14px;border-radius:50%;border:2px solid #c9a227;display:block}
+.lock-dots i.on{background:#c9a227}
+.lock-err{min-height:20px;color:var(--danger);font-size:13.5px;font-weight:700;margin:2px 0 6px}
+.lock-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.lock-pad button{font:inherit;font-size:22px;font-weight:800;padding:14px 0;border-radius:16px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+.lock-pad button:active{transform:scale(.97)}
+.lock-pad .lock-forgot{font-size:12px;font-weight:700;color:var(--muted)}
+.lock-pad .lock-del{font-size:18px}
