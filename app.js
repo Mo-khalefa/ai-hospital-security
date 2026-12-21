@@ -161,6 +161,8 @@
         hospitals: state.hospitals, profiles: state.profiles, activeId: state.activeId, store: state.store
       }));
     } catch (e) { MK.toast("مش قادر أحفظ على الجهاز"); }
+    try { MK.autoBackup(); } catch (e) { }
+    try { if (MK.syncReminders) MK.syncReminders(); } catch (e) { }
   };
 
   MK.switchProfile = function (id) {
@@ -294,6 +296,8 @@
         sp.classList.add("hide");
         setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400);
       }
+      try { MK.autoBackup(); } catch (e) { }
+      try { if (MK.syncReminders) MK.syncReminders(); } catch (e) { }
       onboarding();
     }, 3000);
   });
@@ -476,6 +480,124 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   };
 
+  /* ---------- PDF ---------- */
+  MK.savePdf = function (title, text) {
+    if (window.AndroidBridge && AndroidBridge.exportPdf) {
+      try { AndroidBridge.exportPdf(title || "تقرير", text || ""); return; } catch (e) { }
+    }
+    var w = null;
+    try { w = window.open("", "_blank"); } catch (e) { w = null; }
+    if (!w) { MK.toast("المتصفح منع نافذة الطباعة — استخدم «انسخ النص»"); return; }
+    function esc2(x) { return String(x).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+    try {
+      w.document.write('<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + esc2(title) +
+        '</title><style>body{font-family:Cairo,system-ui,sans-serif;padding:24px;line-height:1.9;white-space:pre-wrap;font-size:14px}' +
+        'h1{font-size:18px;margin:0 0 14px;border-bottom:2px solid #c9a227;padding-bottom:8px}</style></head><body><h1>' +
+        esc2(title) + '</h1>' + esc2(text) + '</body></html>');
+      w.document.close();
+      setTimeout(function () { try { w.focus(); w.print(); } catch (e) { } }, 400);
+    } catch (e) {
+      MK.toast("مش قادر أجهّز الطباعة — استخدم «انسخ النص»");
+    }
+  };
+
+  /* ---------- نسخة احتياطية ---------- */
+  var BK = "mkai.backup.";
+  function backupJson() {
+    return JSON.stringify({
+      app: "ta2min", version: 2, exportedAt: new Date().toISOString(),
+      hospitals: state.hospitals, profiles: state.profiles, activeId: state.activeId, store: state.store
+    });
+  }
+  var lastBackupAt = 0;
+  MK.autoBackup = function (force) {
+    var now = Date.now();
+    if (!force && now - lastBackupAt < 3600000) return;
+    lastBackupAt = now;
+    try {
+      var day = new Date().toISOString().slice(0, 10);
+      localStorage.setItem(BK + day, backupJson());
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(BK) === 0) keys.push(k);
+      }
+      keys.sort();
+      while (keys.length > 7) { localStorage.removeItem(keys.shift()); }
+    } catch (e) { }
+  };
+  MK.backupList = function () {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(BK) === 0) {
+          var v = localStorage.getItem(k) || "";
+          out.push({ key: k, day: k.slice(BK.length), kb: Math.max(1, Math.round(v.length / 1024)) });
+        }
+      }
+    } catch (e) { }
+    out.sort(function (a, b) { return a.day < b.day ? 1 : -1; });
+    return out;
+  };
+  MK.restoreBackup = function (key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) { MK.toast("النسخة مش موجودة"); return; }
+      var d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.hospitals) || !Array.isArray(d.profiles) || !d.store) throw new Error("bad");
+      if (!confirm("هيتم استرجاع نسخة " + key.slice(BK.length) + " واستبدال البيانات الحالية. متأكد؟")) return;
+      localStorage.setItem("mkai.app.v2", JSON.stringify({
+        hospitals: d.hospitals, profiles: d.profiles, activeId: d.activeId, store: d.store
+      }));
+      location.reload();
+    } catch (e) { MK.toast("النسخة مش صالحة"); }
+  };
+  MK.shareBackup = function () {
+    var json = backupJson();
+    var name = "the-shield-ai-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    if (window.AndroidBridge && AndroidBridge.shareFile) {
+      try { AndroidBridge.shareFile(name, json, "application/json"); return; } catch (e) { }
+    }
+    MK.download(name, json);
+    MK.toast("اتنزّلت نسخة");
+  };
+
+  /* ---------- تنبيهات النظام ---------- */
+  function nextOccurrence(hhmm) {
+    var p = String(hhmm).split(":");
+    var d = new Date();
+    d.setHours(+p[0] || 0, +p[1] || 0, 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  function syncReminders() {
+    if (!window.AndroidBridge || !AndroidBridge.scheduleReminders) return;
+    try {
+      var s = state.settings, list = [];
+      if (s && s.notify) {
+        (s.times || []).forEach(function (t) {
+          list.push({ at: nextOccurrence(t), title: "جولة مستحقة", body: "موعد الجولة الساعة " + t, route: "round" });
+        });
+        (s.checks || []).forEach(function (c) {
+          if (!c.lastAt) return;
+          var due = new Date(c.lastAt).getTime() + (c.days || 30) * 86400000;
+          if (due <= Date.now()) return;
+          list.push({ at: due + 9 * 3600000, title: "فحص دوري مستحق", body: c.name + " — كل " + MK.ar(c.days) + " يوم", route: "settings" });
+        });
+      }
+      list.sort(function (a, b) { return a.at - b.at; });
+      AndroidBridge.scheduleReminders(JSON.stringify(list.slice(0, 12)));
+    } catch (e) { }
+  }
+  MK.syncReminders = syncReminders;
+  MK.onNotifyPermission = function (ok) {
+    state.settings.notify = !!ok;
+    MK.save();
+    render();
+    MK.toast(ok ? "الإشعارات اتفعّلت — هنبّهك في مواعيد الجولات والفحص" : "الإشعارات مرفوضة — تقدر تفعّلها من إعدادات الموبايل");
+  };
+
   /* ---------- الرئيسية ---------- */
   function countUp(el, to) {
     var start = performance.now(), dur = 750;
@@ -542,7 +664,7 @@
       '<a href="#/summary">ملخص الموضوع</a><a href="#/analytics">تحليل الحوادث</a><a href="#/history">سجل الجولات</a>' +
       "</div>" +
       (!window.AndroidBridge
-        ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi-e9e656cf.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
+        ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi-5cfa9e50.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
         : "") +
       '<p class="tiny-note">' + MK.esc(DISCLAIMER) + "</p>" +
       "</section>";
@@ -882,8 +1004,14 @@
         if (!confirm("تحذف الحادث ده؟")) return;
         var gone = state.incidents.filter(function (i) { return i.id === b.dataset.del; })[0];
         if (gone && gone.audioId) MK.delClip(gone.audioId);
+        if (gone && gone.photoId) MK.delClip(gone.photoId);
         state.incidents = state.incidents.filter(function (i) { return i.id !== b.dataset.del; });
         MK.save(); render(); MK.toast("اتحذف");
+      });
+    });
+    root.querySelectorAll("img[data-photo]").forEach(function (img) {
+      MK.getClip(img.dataset.photo).then(function (blob) {
+        if (blob) img.src = URL.createObjectURL(blob);
       });
     });
     root.querySelectorAll("audio[data-audio]").forEach(function (a) {
@@ -904,6 +1032,7 @@
       '<span class="pill sev-' + i.severity + '">' + sevLabel(i.severity) + "</span></div>" +
       "<p class=\"inc-desc\">" + MK.esc(i.desc) + "</p>" +
       '<div class="inc-meta">' + MK.ico("clock") + MK.fmtDT(i.at) + (i.place ? " · " + MK.ico("pin") + MK.esc(i.place) : "") + "</div>" +
+      (i.photoId ? '<div class="photo-row"><img class="photo-thumb" data-photo="' + i.photoId + '" alt="صورة الحادث"></div>' : "") +
       (i.audioId ? '<div class="audio-row"><audio controls preload="none" data-audio="' + i.audioId + '"></audio></div>' : "") +
       '<div class="inc-actions"><button class="btn btn-ghost2" type="button" data-esc="' + i.id + '">' + MK.ico("share") + " جهّز بلاغ</button>" +
       '<button class="btn btn-text danger" type="button" data-del="' + i.id + '">حذف</button></div>' +
@@ -952,8 +1081,26 @@
     var body = MK.sheet("بلاغ جاهز", '<pre class="report">' + MK.esc(text) + "</pre>" +
       '<button class="btn btn-primary btn-block" id="rShare" type="button">' + MK.ico("share") + " شارك البلاغ</button>" +
       '<button class="btn btn-ghost2 btn-block" id="rCopy" type="button">' + MK.ico("copy") + " انسخ النص</button>" +
+      '<button class="btn btn-ghost2 btn-block" id="rPdf" type="button">' + MK.ico("download") + " حفظ PDF</button>" +
       '<p class="tiny-note">ابعت البلاغ لمسؤول الأمن في منشأتك بالطريقة المعتمدة عندك. التطبيق مش بيبعت لأي حد لوحده.</p>');
-    body.querySelector("#rShare").onclick = function () { MK.share("بلاغ حادث", text); };
+    var tp = TYPES[i.type] || TYPES.security;
+    body.querySelector("#rPdf").onclick = function () { MK.savePdf("بلاغ حادث — " + tp.label, text); };
+    body.querySelector("#rShare").onclick = function () {
+      if (i.photoId && window.AndroidBridge && AndroidBridge.shareWithPhoto) {
+        MK.getClip(i.photoId).then(function (blob) {
+          if (!blob) { MK.share("بلاغ حادث", text); return; }
+          var fr = new FileReader();
+          fr.onload = function () {
+            try { AndroidBridge.shareWithPhoto(text, String(fr.result)); }
+            catch (e) { MK.share("بلاغ حادث", text); }
+          };
+          fr.onerror = function () { MK.share("بلاغ حادث", text); };
+          fr.readAsDataURL(blob);
+        }).catch(function () { MK.share("بلاغ حادث", text); });
+      } else {
+        MK.share("بلاغ حادث", text);
+      }
+    };
     body.querySelector("#rCopy").onclick = function () { MK.copy(text, "البلاغ اتنسخ"); };
   }
 
@@ -985,6 +1132,11 @@
       '<div class="rec-row"><button class="btn btn-ghost2" id="recBtn" type="button">' + MK.ico("bell") + ' <span id="recLbl">سجّل ملاحظة صوتية</span></button>' +
       '<span class="rec-time" id="recTime"></span></div>' +
       '<div id="recPreview"></div>' +
+      '<label class="lbl">صورة (اختياري)</label>' +
+      '<div class="rec-row"><button class="btn btn-ghost2" id="photoBtn" type="button">' + MK.ico("camera") + ' صوّر أو اختار صورة</button>' +
+      '<button class="btn btn-text danger" id="delPhoto" type="button" hidden>امسح الصورة</button></div>' +
+      '<input id="fPhoto" type="file" accept="image/*" capture="environment" hidden>' +
+      '<div id="photoPreview"></div>' +
       '<label class="lbl" for="fAt">وقت الحادث</label>' +
       '<input id="fAt" class="input" type="datetime-local" value="' + local + '">' +
       '<button class="btn btn-primary btn-block" type="submit">' + MK.ico("check") + " احفظ الحادث</button>" +
@@ -1038,6 +1190,43 @@
       }).catch(function () { MK.toast("مش قادر أفتح المايك — الحادث بيتحفظ من غير ملاحظة صوتية"); });
     };
 
+    /* صورة الحادث (اختيارية) */
+    var photoBlob = null;
+    var photoPrev = root.querySelector("#photoPreview");
+    var photoInput = root.querySelector("#fPhoto");
+    var delPhoto = root.querySelector("#delPhoto");
+    root.querySelector("#photoBtn").onclick = function () { photoInput.click(); };
+    delPhoto.onclick = function () {
+      photoBlob = null;
+      photoPrev.innerHTML = "";
+      delPhoto.hidden = true;
+      photoInput.value = "";
+    };
+    photoInput.onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var img = new Image();
+      var url = URL.createObjectURL(f);
+      img.onload = function () {
+        try {
+          var max = 1280, sc = Math.min(1, max / Math.max(img.width, img.height));
+          var cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(img.width * sc));
+          cv.height = Math.max(1, Math.round(img.height * sc));
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          cv.toBlob(function (b) {
+            URL.revokeObjectURL(url);
+            if (!b) { MK.toast("مش قادر أقرأ الصورة — الحادث بيتحفظ من غيرها"); return; }
+            photoBlob = b;
+            photoPrev.innerHTML = '<img class="photo-thumb" src="' + URL.createObjectURL(b) + '" alt="صورة الحادث">';
+            delPhoto.hidden = false;
+          }, "image/jpeg", 0.82);
+        } catch (err) { MK.toast("مش قادر أقرأ الصورة — الحادث بيتحفظ من غيرها"); }
+      };
+      img.onerror = function () { MK.toast("مش قادر أقرأ الصورة — الحادث بيتحفظ من غيرها"); };
+      img.src = url;
+    };
+
     root.querySelector("#incForm").onsubmit = function (e) {
       e.preventDefault();
       var desc = root.querySelector("#fDesc").value.trim();
@@ -1045,19 +1234,30 @@
       var at = root.querySelector("#fAt").value ? new Date(root.querySelector("#fAt").value).toISOString() : new Date().toISOString();
       var id = "i" + Date.now();
       var audioId = clipBlob ? "a" + Date.now() : null;
+      var photoId = photoBlob ? "ph" + Date.now() : null;
       function done() {
         state.incidents.push({
           id: id, type: type, dept: root.querySelector("#fDept").value,
           hospital_id: MK.activeHospital().id, profile_id: MK.activeProfile().id,
           place: root.querySelector("#fPlace").value.trim(),
           severity: sev, desc: desc, at: at,
-          created: new Date().toISOString(), audioId: audioId
+          created: new Date().toISOString(), audioId: audioId, photoId: photoId
         });
         MK.save();
         MK.toast("اتحفظ الحادث");
         MK.go("incidents");
       }
-      if (audioId) MK.putClip(audioId, clipBlob).then(done, done); else done();
+      var pending = [];
+      var savedOnce = false;
+      function save() { if (savedOnce) return; savedOnce = true; done(); }
+      if (audioId) pending.push(MK.putClip(audioId, clipBlob).catch(function () { }));
+      if (photoId) pending.push(MK.putClip(photoId, photoBlob).catch(function () { }));
+      if (pending.length) {
+        // the incident is never lost if the device refuses to store the clip
+        var guard = setTimeout(save, 2500);
+        Promise.all(pending).then(function () { clearTimeout(guard); save(); },
+                                  function () { clearTimeout(guard); save(); });
+      } else save();
     };
   };
 

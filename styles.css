@@ -432,6 +432,8 @@ textarea.input{resize:vertical;line-height:1.6}
 .point.high{border-inline-start:3px solid var(--danger)}
 .code-inline{font-family:ui-monospace,Menlo,monospace;direction:ltr;display:inline-block}
 
+.photo-row{margin-top:8px}
+.photo-thumb{width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
 .sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sum-box{background:var(--surface-2);border-radius:12px;padding:10px;text-align:center}
 .sum-box b{display:block;font-size:22px;line-height:1.2}

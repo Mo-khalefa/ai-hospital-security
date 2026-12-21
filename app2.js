@@ -177,7 +177,8 @@
       "</div>" +
       '<ul class="rep-list">' + list + "</ul>" +
       '<div class="rep-actions"><button class="btn btn-primary" type="button" data-copy="' + id + '">' + ico("copy") + " انسخ</button>" +
-      '<button class="btn btn-ghost2" type="button" data-share="' + id + '">' + ico("share") + " شارك</button></div>" +
+      '<button class="btn btn-ghost2" type="button" data-share="' + id + '">' + ico("share") + " شارك</button>" +
+      '<button class="btn btn-ghost2" type="button" data-pdf="' + id + '">' + ico("download") + " PDF</button></div>" +
       "</div>";
   }
 
@@ -244,6 +245,12 @@
     });
     root.querySelectorAll("[data-share]").forEach(function (b) {
       b.onclick = function () { MK.share("تقرير", texts[b.dataset.share]); };
+    });
+    var pdfTitles = { shift: "تقرير وردية — آخر ١٢ ساعة", week: "تقرير أسبوعي — آخر ٧ أيام" };
+    root.querySelectorAll("[data-pdf]").forEach(function (b) {
+      b.onclick = function () {
+        MK.savePdf(pdfTitles[b.dataset.pdf] || "تقرير", texts[b.dataset.pdf]);
+      };
     });
   };
 
@@ -318,11 +325,20 @@
       '<button class="btn btn-ghost2" id="addCheck" type="button">ضيف</button></div></div>' +
 
       '<div class="card"><h3>' + ico("bell") + " التنبيهات</h3>" +
-      '<p class="muted">بتظهر والتطبيق مفتوح أو في الخلفية على أندرويد لما تسمح بالإشعارات. مفيش سيرفر بيبعت تنبيهات.</p>' +
+      '<p class="muted">لما تفعّلها، الموبايل ينبّهك بإشعار في ميعاد الجولة أو الفحص الدوري حتى لو التطبيق مقفول. الإشعارات محلية على جهازك — مفيش سيرفر بيبعت حاجة.</p>' +
       '<button class="btn btn-ghost2 btn-block" id="notifyBtn" type="button">' + (s.notify ? "الإشعارات مفعّلة" : "اسمح بالإشعارات") + "</button></div>" +
 
       '<div class="card"><h3>' + ico("copy") + " بياناتك</h3>" +
       '<button class="btn btn-ghost2 btn-block" id="exportAll" type="button">صدّر نسخة من كل البيانات</button>' +
+      '<button class="btn btn-ghost2 btn-block" id="shareBackup" type="button">' + ico("share") + " شارك / احفظ نسخة احتياطية</button>" +
+      (function () {
+        var bl = MK.backupList();
+        if (!bl.length) return '<p class="tiny-note">النسخة التلقائية بتتحفظ على الجهاز كل يوم أول ما تفتح التطبيق.</p>';
+        return '<p class="tiny-note">آخر نسخة تلقائية: ' + esc(bl[0].day) + ' (' + ar(bl[0].kb) + ' كيلوبايت) · محفوظ ' + ar(bl.length) + ' نسخة</p>' +
+          '<div class="row gap">' + bl.slice(0, 3).map(function (b) {
+            return '<button class="btn btn-text" type="button" data-restore="' + esc(b.key) + '">استرجع ' + esc(b.day) + '</button>';
+          }).join("") + '</div>';
+      })() +
       '<label class="btn btn-ghost2 btn-block" for="importFile">استورد نسخة JSON</label>' +
       '<input type="file" id="importFile" accept="application/json,.json" hidden>' +
       '<button class="btn btn-ghost2 btn-block" id="themeBtn" type="button">' + ico("gear") + " " + (document.documentElement.getAttribute("data-theme") === "dark" ? "الوضع النهاري" : "الوضع الليلي") + "</button>" +
@@ -457,6 +473,9 @@
 
     root.querySelector("#goMulti").onclick = function () { MK.go("multi"); };
     root.querySelector("#notifyBtn").onclick = function () {
+      if (window.AndroidBridge && AndroidBridge.requestNotificationPermission) {
+        try { AndroidBridge.requestNotificationPermission(); return; } catch (e) { }
+      }
       if (!("Notification" in window)) { MK.toast("المتصفح ده مش بيدعم الإشعارات"); return; }
       Notification.requestPermission().then(function (perm) {
         s.notify = perm === "granted";
@@ -471,6 +490,10 @@
       }, null, 2));
       MK.toast("اتنزّلت نسخة");
     };
+    root.querySelector("#shareBackup").onclick = function () { MK.shareBackup(); };
+    root.querySelectorAll("[data-restore]").forEach(function (b) {
+      b.onclick = function () { MK.restoreBackup(b.dataset.restore); };
+    });
     root.querySelector("#importFile").onchange = function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
