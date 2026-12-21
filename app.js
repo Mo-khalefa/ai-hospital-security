@@ -870,9 +870,11 @@
   /* ---------- بلاغ جاهز ---------- */
   function reportText(i) {
     var t = TYPES[i.type] || TYPES.security;
+    var rep = i.created || i.at;
     return "بلاغ حادث — " + t.label +
       "\nالمكان: " + (i.place || "غير محدد") +
-      "\nالوقت: " + MK.fmtDate(i.at) + " — " + MK.fmtTime(i.at) +
+      "\nوقت الإبلاغ: " + MK.fmtDate(rep) + " — " + MK.fmtTime(rep) +
+      "\nوقت الحادث: " + MK.fmtDate(i.at) + " — " + MK.fmtTime(i.at) +
       "\nالخطورة: " + sevLabel(i.severity) +
       "\nالوصف: " + i.desc +
       "\n\nمصدر البلاغ: تطبيق «تأمين المنشآت الطبية» — Mo Khalefa Ai";
@@ -918,7 +920,7 @@
       '<div class="rec-row"><button class="btn btn-ghost2" id="recBtn" type="button">' + MK.ico("bell") + ' <span id="recLbl">سجّل ملاحظة صوتية</span></button>' +
       '<span class="rec-time" id="recTime"></span></div>' +
       '<div id="recPreview"></div>' +
-      '<label class="lbl" for="fAt">الوقت</label>' +
+      '<label class="lbl" for="fAt">وقت الحادث</label>' +
       '<input id="fAt" class="input" type="datetime-local" value="' + local + '">' +
       '<button class="btn btn-primary btn-block" type="submit">' + MK.ico("check") + " احفظ الحادث</button>" +
       '<p class="tiny-note">كل ده بيتحفظ على جهازك بس. مفيش أي بيانات بتطلع من الموبايل.</p>' +
