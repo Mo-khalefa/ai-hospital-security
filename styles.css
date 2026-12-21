@@ -509,7 +509,7 @@ body{background:var(--bg);color:var(--text)}
 .topbar{background:var(--navy);border-bottom:1px solid rgba(255,255,255,.09)}
 .topbar h1{color:#fff;font-size:17px}
 .h-wrap{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:0}
-.h-wrap small{font-size:11.5px;color:#b9c7d6;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.h-wrap small{font-size:11.5px;color:#b9c7d6;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;width:100%;display:block;text-align:center;direction:rtl}
 .topbar .icon-btn{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:#fff}
 .topbar #backBtn .ic{stroke:#fff}
 .avatar-btn{background:var(--gold);color:var(--navy);border:0}

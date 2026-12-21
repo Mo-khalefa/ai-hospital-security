@@ -262,7 +262,11 @@
     headerTitle.textContent = meta.title === "تأمين المنشآت الطبية" ? (window.BRAND ? BRAND.name : "The Shield Ai") : meta.title;
     if (headerSub) {
       var pr = MK.activeProfile(), hp = MK.activeHospital();
-      headerSub.textContent = [hp && hp.name, pr && pr.name].filter(Boolean).join(" · ") || "الدرع";
+      // سطر واحد قصير: اسم المستشفى لو موجود، وإلا اسم البروفايل — الاسم الكامل في التلميح
+      var subFull = [hp && hp.name, pr && pr.name].filter(Boolean).join(" · ");
+      var subTxt = (hp && hp.name) ? hp.name : ((pr && pr.name) || "الدرع");
+      headerSub.textContent = subTxt;
+      headerSub.title = subFull || subTxt;
     }
     backBtn.style.visibility = meta.back ? "visible" : "hidden";
     backBtn.onclick = function () { MK.go(meta.back || "home"); };
@@ -298,6 +302,7 @@
       }
       try { MK.autoBackup(); } catch (e) { }
       try { if (MK.syncReminders) MK.syncReminders(); } catch (e) { }
+      try { MK.loadApkUrl(); } catch (e) { }
       onboarding();
     }, 3000);
   });
@@ -479,6 +484,18 @@
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   };
+
+  /* ---------- رابط الـAPK ---------- */
+  function loadApkUrl() {
+    try {
+      fetch("apk.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.file) return;
+        var a = document.getElementById("apkBtn");
+        if (a) a.setAttribute("href", d.file);
+      }).catch(function () { });
+    } catch (e) { }
+  }
+  MK.loadApkUrl = loadApkUrl;
 
   /* ---------- PDF ---------- */
   MK.savePdf = function (title, text) {
@@ -664,7 +681,7 @@
       '<a href="#/summary">ملخص الموضوع</a><a href="#/analytics">تحليل الحوادث</a><a href="#/history">سجل الجولات</a>' +
       "</div>" +
       (!window.AndroidBridge
-        ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi-5cfa9e50.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
+        ? '<a class="btn btn-ghost2 btn-block" id="apkBtn" href="download/TheShieldAi.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
         : "") +
       '<p class="tiny-note">' + MK.esc(DISCLAIMER) + "</p>" +
       "</section>";
@@ -850,7 +867,12 @@
     body.querySelector("#codeInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") verify(body.querySelector("#codeInput").value);
     });
-    body.querySelector("#scanBtn").onclick = function () { startScan(body); };
+    body.querySelector("#scanBtn").onclick = function () {
+      if (window.AndroidBridge && AndroidBridge.captureQrPhoto) {
+        try { AndroidBridge.captureQrPhoto(); return; } catch (e) { }
+      }
+      startScan(body);
+    };
     var undo = body.querySelector("#undoPoint");
     if (undo) undo.onclick = function () {
       delete state.current.checks[p.code];
@@ -877,10 +899,42 @@
 
   /* ---------- ماسح الكود ---------- */
   var scanStream = null, scanTimer = null;
+  /* كود النقطة من صورة كاميرا (أندرويد أو المتصفح) */
+  function decodeQrImage(src) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var cv = document.createElement("canvas");
+        cv.width = img.naturalWidth || img.width;
+        cv.height = img.naturalHeight || img.height;
+        var cx = cv.getContext("2d");
+        cx.drawImage(img, 0, 0);
+        var data = cx.getImageData(0, 0, cv.width, cv.height);
+        var found = window.jsQR ? jsQR(data.data, data.width, data.height) : null;
+        if (found && found.data) { MK._verifyCode && MK._verifyCode(found.data); }
+        else { MK.toast("مش لاقي كود واضح في الصورة — اكتب الكود القصير"); }
+      } catch (e) { MK.toast("مش لاقي كود واضح في الصورة — اكتب الكود القصير"); }
+    };
+    img.onerror = function () { MK.toast("مش قادر أقرأ الصورة — اكتب الكود القصير"); };
+    img.src = src;
+  }
+  MK.onQrPhoto = function (path) {
+    if (!path) { MK.toast("مش قادر أفتح الكاميرا — اكتب الكود القصير"); return; }
+    decodeQrImage(path);
+  };
+
   function startScan(body) {
     var slot = body.querySelector("#scanSlot");
     if (!("BarcodeDetector" in window) || !navigator.mediaDevices) {
-      slot.innerHTML = '<p class="warn">الكاميرا مش متاحة للمسح في المتصفح ده — اكتب الكود القصير اللي تحت صورة الكود.</p>';
+      slot.innerHTML = '<p class="warn">المسح المباشر مش متاح في المتصفح ده. صوّر الكود بالكاميرا أو اكتبه تحت.</p>' +
+        '<input id="qrFile" class="input" type="file" accept="image/*" capture="environment">';
+      var qf = slot.querySelector("#qrFile");
+      qf.onchange = function () {
+        var f = qf.files && qf.files[0];
+        if (!f) return;
+        var u = URL.createObjectURL(f);
+        decodeQrImage(u);
+      };
       return;
     }
     slot.innerHTML = '<div class="scan"><video id="scanVideo" playsinline muted></video><p class="muted">وجّه الكاميرا على كود النقطة…</p><button class="btn btn-text" id="scanStop" type="button">إيقاف الكاميرا</button></div>';
@@ -1161,7 +1215,14 @@
     var rec = null, chunks = [], clipBlob = null, timer = null, secs = 0;
     var recBtn = root.querySelector("#recBtn"), recLbl = root.querySelector("#recLbl"),
         recTime = root.querySelector("#recTime"), preview = root.querySelector("#recPreview");
+    var nativeRec = false;
     recBtn.onclick = function () {
+      if (window.AndroidBridge && AndroidBridge.startRecording) {
+        if (nativeRec) { try { AndroidBridge.stopRecording(); } catch (e) { } return; }
+        try { AndroidBridge.startRecording(); }
+        catch (e) { MK.toast("مش قادر أفتح المايك — الحادث بيتحفظ من غير ملاحظة صوتية"); }
+        return;
+      }
       if (rec && rec.state === "recording") { rec.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) { MK.toast("التسجيل الصوتي مش مدعوم في المتصفح ده"); return; }
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
@@ -1190,23 +1251,61 @@
       }).catch(function () { MK.toast("مش قادر أفتح المايك — الحادث بيتحفظ من غير ملاحظة صوتية"); });
     };
 
+    /* تسجيل من الطبقة الأصلية (تطبيق أندرويد) */
+    MK.onRecordStarted = function (ok) {
+      if (!ok) {
+        MK.toast("مش قادر أفتح المايك — الحادث بيتحفظ من غير ملاحظة صوتية");
+        return;
+      }
+      nativeRec = true;
+      recLbl.textContent = "إيقاف التسجيل";
+      secs = 0;
+      recTime.textContent = "٠:٠٠";
+      clearInterval(timer);
+      timer = setInterval(function () {
+        secs++;
+        recTime.textContent = MK.ar(Math.floor(secs / 60)) + ":" + MK.ar(("0" + (secs % 60)).slice(-2));
+      }, 1000);
+    };
+    MK.onRecordingDone = function (path, seconds) {
+      nativeRec = false;
+      clearInterval(timer);
+      recTime.textContent = "";
+      recLbl.textContent = "سجّل من جديد";
+      if (!path) { MK.toast("التسجيل ماقفلش صح — جرّب تاني"); return; }
+      fetch(path).then(function (r) { return r.blob(); }).then(function (b) {
+        if (!b || !b.size) { MK.toast("التسجيل فاضي — جرّب تاني"); return; }
+        clipBlob = b;
+        preview.innerHTML = '<audio controls src="' + URL.createObjectURL(b) + '"></audio>' +
+          '<button class="btn btn-text danger" id="delRec" type="button">امسح التسجيل</button>';
+        preview.querySelector("#delRec").onclick = function () {
+          clipBlob = null; preview.innerHTML = ""; recLbl.textContent = "سجّل ملاحظة صوتية";
+        };
+        MK.toast("التسجيل جاهز (" + MK.ar(seconds) + " ثانية)");
+      }).catch(function () { MK.toast("مش قادر أقرأ التسجيل — الحادث بيتحفظ من غير ملاحظة صوتية"); });
+    };
+
     /* صورة الحادث (اختيارية) */
     var photoBlob = null;
     var photoPrev = root.querySelector("#photoPreview");
     var photoInput = root.querySelector("#fPhoto");
     var delPhoto = root.querySelector("#delPhoto");
-    root.querySelector("#photoBtn").onclick = function () { photoInput.click(); };
-    delPhoto.onclick = function () {
-      photoBlob = null;
-      photoPrev.innerHTML = "";
-      delPhoto.hidden = true;
-      photoInput.value = "";
+    root.querySelector("#photoBtn").onclick = function () {
+      if (window.AndroidBridge && AndroidBridge.capturePhoto) {
+        try { AndroidBridge.capturePhoto(); return; } catch (e) { }
+      }
+      photoInput.click();
     };
-    photoInput.onchange = function (e) {
-      var f = e.target.files && e.target.files[0];
-      if (!f) return;
+    MK.onPhoto = function (path) {
+      if (!path) { MK.toast("مش قادر أفتح الكاميرا — جرّب «اختار صورة» أو كمّل من غير صورة"); return; }
+      fetch(path).then(function (r) { return r.blob(); }).then(function (b) {
+        if (!b || !b.size) { MK.toast("الصورة فاضية — جرّب تاني"); return; }
+        setPhoto(b);
+      }).catch(function () { MK.toast("مش قادر أقرأ الصورة — الحادث بيتحفظ من غيرها"); });
+    };
+    function setPhoto(fileOrBlob) {
       var img = new Image();
-      var url = URL.createObjectURL(f);
+      var url = URL.createObjectURL(fileOrBlob);
       img.onload = function () {
         try {
           var max = 1280, sc = Math.min(1, max / Math.max(img.width, img.height));
@@ -1225,6 +1324,17 @@
       };
       img.onerror = function () { MK.toast("مش قادر أقرأ الصورة — الحادث بيتحفظ من غيرها"); };
       img.src = url;
+    }
+    delPhoto.onclick = function () {
+      photoBlob = null;
+      photoPrev.innerHTML = "";
+      delPhoto.hidden = true;
+      photoInput.value = "";
+    };
+    photoInput.onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      setPhoto(f);
     };
 
     root.querySelector("#incForm").onsubmit = function (e) {
