@@ -257,6 +257,7 @@
   }
 
   function render() {
+    try { MK.stopScan(); } catch (e) { }   // never leave the camera open after leaving a screen
     var r = parse();
     var meta = ROUTES[r.name] || ROUTES.home;
     headerTitle.textContent = meta.title === "تأمين المنشآت الطبية" ? (window.BRAND ? BRAND.name : "The Shield Ai") : meta.title;
@@ -899,6 +900,7 @@
 
   /* ---------- ماسح الكود ---------- */
   var scanStream = null, scanTimer = null;
+  var scanToken = 0;
   /* كود النقطة من صورة كاميرا (أندرويد أو المتصفح) */
   function decodeQrImage(src) {
     var img = new Image();
@@ -925,6 +927,7 @@
 
   function startScan(body) {
     var slot = body.querySelector("#scanSlot");
+    if (!slot) return;
     if (!("BarcodeDetector" in window) || !navigator.mediaDevices) {
       slot.innerHTML = '<p class="warn">المسح المباشر مش متاح في المتصفح ده. صوّر الكود بالكاميرا أو اكتبه تحت.</p>' +
         '<input id="qrFile" class="input" type="file" accept="image/*" capture="environment">';
@@ -937,37 +940,52 @@
       };
       return;
     }
+    var token = ++scanToken;
     slot.innerHTML = '<div class="scan"><video id="scanVideo" playsinline muted></video><p class="muted">وجّه الكاميرا على كود النقطة…</p><button class="btn btn-text" id="scanStop" type="button">إيقاف الكاميرا</button></div>';
     var video = slot.querySelector("#scanVideo");
     var detector = new BarcodeDetector({ formats: ["qr_code"] });
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+      // the user may have pressed stop (or left the screen) while the camera was opening
+      if (token !== scanToken || !slot.isConnected) {
+        stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { } });
+        return;
+      }
       scanStream = stream;
       video.srcObject = stream;
-      video.play();
+      var pl = video.play();
+      if (pl && pl.catch) pl.catch(function () { });
       scanTimer = setInterval(function () {
         detector.detect(video).then(function (codes) {
           if (codes && codes.length) {
             var raw = codes[0].rawValue || "";
-            stopScan();
+            MK.stopScan();
             MK._verifyCode && MK._verifyCode(raw);
           }
-        }).catch(function () {});
+        }).catch(function () { });
       }, 700);
     }).catch(function () {
+      if (token !== scanToken) return;
       slot.innerHTML = '<p class="warn">مش قادر أفتح الكاميرا — اكتب الكود القصير بدل المسح، أو فعّل إذن الكاميرا من إعدادات الموبايل.</p>';
     });
     slot.querySelector("#scanStop").onclick = function () {
-      stopScan();
-      slot.innerHTML = "";
+      MK.stopScan();
+      if (slot.isConnected) slot.innerHTML = "";
     };
   }
   MK.stopScan = function () {
+    scanToken++;                       // cancels a camera that is still opening
     if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
     if (scanStream) {
-      scanStream.getTracks().forEach(function (t) { t.stop(); });
+      try { scanStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
       scanStream = null;
     }
+    var v = document.getElementById("scanVideo");
+    if (v) { try { v.pause(); v.srcObject = null; } catch (e) { } }
   };
+  window.addEventListener("pagehide", function () { try { MK.stopScan(); } catch (e) { } });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { try { MK.stopScan(); } catch (e) { } }
+  });
 
   /* ---------- سجل الجولات ---------- */
   MK.views.history = function (root) {
