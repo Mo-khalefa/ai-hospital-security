@@ -542,7 +542,7 @@
       '<a href="#/summary">ملخص الموضوع</a><a href="#/analytics">تحليل الحوادث</a><a href="#/history">سجل الجولات</a>' +
       "</div>" +
       (!window.AndroidBridge
-        ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi-e6230b3e.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
+        ? '<a class="btn btn-ghost2 btn-block" href="download/TheShieldAi-e9e656cf.apk" download="TheShieldAi.apk" rel="noopener">' + MK.ico("download") + " تحميل نسخة الأندرويد (APK)</a>"
         : "") +
       '<p class="tiny-note">' + MK.esc(DISCLAIMER) + "</p>" +
       "</section>";
@@ -778,7 +778,7 @@
         }).catch(function () {});
       }, 700);
     }).catch(function () {
-      slot.innerHTML = '<p class="warn">مش قادر أفتح الكاميرا. اكتب الكود القصير بدل المسح.</p>';
+      slot.innerHTML = '<p class="warn">مش قادر أفتح الكاميرا — اكتب الكود القصير بدل المسح، أو فعّل إذن الكاميرا من إعدادات الموبايل.</p>';
     });
     slot.querySelector("#scanStop").onclick = function () {
       stopScan();
@@ -1035,7 +1035,7 @@
           secs++;
           recTime.textContent = MK.ar(Math.floor(secs / 60)) + ":" + MK.ar(("0" + (secs % 60)).slice(-2));
         }, 1000);
-      }).catch(function () { MK.toast("مش قادر أفتح المايك"); });
+      }).catch(function () { MK.toast("مش قادر أفتح المايك — الحادث بيتحفظ من غير ملاحظة صوتية"); });
     };
 
     root.querySelector("#incForm").onsubmit = function (e) {
