@@ -155,6 +155,20 @@
         lines.push("   " + i.desc);
       });
     }
+    var capas = (state.capas || []);
+    var openC = capas.filter(function (c) { return c.status !== "closed"; });
+    var todayS = new Date().toISOString().slice(0, 10);
+    var lateC = openC.filter(function (c) { return c.due && c.due < todayS; });
+    lines.push("");
+    lines.push("الإجراءات التصحيحية: " + ar(openC.length) + " مفتوح · " + ar(lateC.length) + " متأخر");
+    if (openC.length) {
+      openC.slice(0, 20).forEach(function (c, k) {
+        lines.push(ar(k + 1) + ") " + c.code + (c.clause ? " [جهار " + c.clause + "]" : "") + " — " + (c.dept || "غير محدد") +
+          " — المسؤول: " + (c.owner || "غير محدد") + " — الاستحقاق: " + MK.fmtDate(c.due) +
+          (c.due && c.due < todayS ? " (متأخر)" : ""));
+        lines.push("   " + c.desc);
+      });
+    }
     lines.push("");
     lines.push("المصدر: تطبيق «الدرع لتأمين المستشفيات»" + (MK.profTag ? MK.profTag() : ""));
     return lines.join("\n");
@@ -234,11 +248,27 @@
       "</div>" +
       '<div class="card"><h3>عدد الحوادث لكل نوع</h3>' + typeRows + "</div>" +
       '<div class="card"><h3>الجولات حسب النوع</h3>' + roundRows + "</div>" +
+      (function () {
+        var cp = state.capas || [];
+        var op = cp.filter(function (c) { return c.status !== "closed"; });
+        var td = new Date().toISOString().slice(0, 10);
+        var lt = op.filter(function (c) { return c.due && c.due < td; });
+        var cl = cp.filter(function (c) { return c.status === "closed" && c.closedAt && c.created; });
+        var avg = cl.length ? Math.round(cl.reduce(function (a, c) { return a + (new Date(c.closedAt) - new Date(c.created)) / 86400000; }, 0) / cl.length) : null;
+        return '<div class="card"><h3>الإجراءات التصحيحية</h3>' +
+          '<div class="stat-row"><span>مفتوح</span><b>' + ar(op.length) + "</b></div>" +
+          '<div class="stat-row"><span>متأخر</span><b>' + ar(lt.length) + "</b></div>" +
+          '<div class="stat-row"><span>مقفول</span><b>' + ar(cl.length) + "</b></div>" +
+          '<div class="stat-row"><span>متوسط أيام الإغلاق</span><b>' + (avg === null ? "—" : ar(avg)) + "</b></div>" +
+          '<button class="btn btn-ghost2 btn-block" type="button" data-go="capas">افتح الإجراءات التصحيحية</button></div>';
+      })() +
       repCard("shift", "وردية (آخر ١٢ ساعة)", shift) +
       repCard("week", "أسبوعي (آخر ٧ أيام)", week) +
       '<p class="tiny-note">' + esc(DISCLAIMER) + "</p>" +
       "</section>";
 
+    var goBtn = root.querySelector('[data-go="capas"]');
+    if (goBtn) goBtn.onclick = function () { MK.go("capas"); };
     var texts = { shift: reportText("وردية", shift), week: reportText("أسبوعي", week) };
     root.querySelectorAll("[data-copy]").forEach(function (b) {
       b.onclick = function () { MK.copy(texts[b.dataset.copy], "التقرير اتنسخ"); };
@@ -545,10 +575,13 @@
       var rows = d.points.map(function (p) {
         var hidden = hidP.indexOf(p.id) >= 0;
         var tp = POINT_TYPES[p.type] || POINT_TYPES.safety;
+        var cl = MK.clauseOf(p);
         return '<div class="pt-row' + (hidden ? " off" : "") + '">' +
           '<div><b>' + esc(p.t) + "</b><small>" +
           '<span class="mini-tag t-' + p.type + '">' + tp.label + "</span>" +
-          (p.high ? '<span class="mini-tag t-high">خطورة عالية</span>' : "") + "</small></div>" +
+          (p.high ? '<span class="mini-tag t-high">خطورة عالية</span>' : "") +
+          '<button class="clause-btn" type="button" data-clause="' + p.id + '">' +
+          (cl ? "جهار " + esc(cl) : "اربطها ببند جهار") + "</button></small></div>" +
           '<button class="btn btn-text" type="button" data-pt="' + p.id + '">' + (hidden ? "إظهار" : "إخفاء") + "</button></div>";
       }).join("");
       body.querySelector("#ptList").innerHTML =
@@ -558,6 +591,31 @@
         '<button class="btn btn-text btn-block" id="toggleDept" type="button">' + (off ? "إظهار القسم كله" : "إخفاء القسم كله") + "</button>" +
         (d.custom ? '<button class="btn btn-text danger btn-block" id="delDept" type="button">حذف القسم</button>' : "");
 
+      body.querySelectorAll("[data-clause]").forEach(function (b) {
+        b.onclick = function () {
+          var pid = b.dataset.clause;
+          var pt = d.points.filter(function (x) { return x.id === pid; })[0];
+          var cur = pt ? MK.clauseOf(pt) : "";
+          var sh = MK.sheet("بند جهار",
+            '<p class="muted">اكتب رقم بند جهار اللي النقطة دي بتربطه (مثال: IPC.04). سيب الخانة فاضية لو مش عايز ربط.</p>' +
+            '<label class="lbl" for="clauseIn">رقم البند</label>' +
+            '<input class="input" id="clauseIn" value="' + esc(cur) + '" placeholder="IPC.04">' +
+            '<button class="btn btn-primary btn-block" id="clauseSave" type="button">حفظ</button>' +
+            '<button class="btn btn-text" id="clauseClear" type="button">شيل الربط</button>');
+          sh.querySelector("#clauseSave").onclick = function () {
+            MK.setClause(pid, sh.querySelector("#clauseIn").value);
+            MK.closeSheet();
+            d = MK.allDepts(set).filter(function (x) { return x.id === deptId; })[0];
+            renderList(); MK.toast("اتحفظ بند جهار");
+          };
+          sh.querySelector("#clauseClear").onclick = function () {
+            MK.setClause(pid, "");
+            MK.closeSheet();
+            d = MK.allDepts(set).filter(function (x) { return x.id === deptId; })[0];
+            renderList();
+          };
+        };
+      });
       body.querySelectorAll("[data-pt]").forEach(function (b) {
         b.onclick = function () {
           var id = b.dataset.pt;
@@ -608,7 +666,7 @@
         if (!t) { MK.toast("اكتب نص النقطة"); return; }
         state.customPoints.push({
           id: (q ? "qlp" : "p") + Date.now(), t: t, type: type,
-          high: body.querySelector("#npHigh").checked, dept: d.id, q: q
+          high: body.querySelector("#npHigh").checked, dept: d.id, q: q, g: "" 
         });
         MK.save();
         d = MK.allDepts(set).filter(function (x) { return x.id === deptId; })[0];

@@ -72,7 +72,7 @@
     return { times: ["08:00", "20:00"], checks: [], notify: false, seen: {}, hiddenDepts: [], hiddenPoints: [] };
   }
   function blankStore() {
-    return { rounds: [], current: null, incidents: [], best: 0, customDepts: [], customPoints: [], settings: blankSettings() };
+    return { rounds: [], current: null, incidents: [], capas: [], best: 0, customDepts: [], customPoints: [], settings: blankSettings() };
   }
 
   function normalize(raw) {
@@ -140,6 +140,7 @@
     state.rounds = x.rounds;
     state.current = x.current;
     state.incidents = x.incidents;
+    state.capas = x.capas = Array.isArray(x.capas) ? x.capas : [];
     state.best = x.best;
     state.customDepts = x.customDepts;
     state.customPoints = x.customPoints;
@@ -160,7 +161,7 @@
   MK.save = function () {
     var x = state.store[state.activeId];
     if (!x) { x = state.store[state.activeId] = blankStore(); }
-    x.rounds = state.rounds; x.current = state.current; x.incidents = state.incidents;
+    x.rounds = state.rounds; x.current = state.current; x.incidents = state.incidents; x.capas = state.capas || [];
     x.best = state.best; x.customDepts = state.customDepts; x.customPoints = state.customPoints;
     x.settings = state.settings;
     try {
@@ -220,12 +221,26 @@
         out.push({
           id: p.id,
           code: "MKAI-" + p.id.toUpperCase(),
-          t: p.t, type: p.type, high: !!p.high,
+          t: p.t, type: p.type, high: !!p.high, g: p.g || "",
           dept: d.name, deptId: d.id, builtin: !p.custom
         });
       });
     });
     return out;
+  };
+  /* بند جهار (GAHAR) لكل نقطة: الافتراضي من البيانات، وأي تعديل بيتحفظ في الإعدادات */
+  MK.clauseOf = function (p) {
+    if (!p) return "";
+    var ov = (state.settings.clauses || {})[p.id];
+    if (ov !== undefined && ov !== null) return String(ov).trim();
+    return p.g || "";
+  };
+  MK.setClause = function (pointId, clause) {
+    var s2 = state.settings;
+    if (!s2.clauses) s2.clauses = {};
+    var v = String(clause || "").trim();
+    if (v) s2.clauses[pointId] = v; else delete s2.clauses[pointId];
+    MK.save();
   };
   MK.pointByCode = function (code) {
     var c = String(code || "").trim().toUpperCase().replace(/\s+/g, "");
@@ -252,6 +267,7 @@
     round: { title: "الجولة", nav: "round", back: "home" },
     roundDept: { title: "نقاط القسم", back: "round" },
     history: { title: "سجل الجولات", back: "round" },
+    capas: { title: "الإجراءات التصحيحية", back: "home" },
     incidents: { title: "الحوادث والملاحظات", nav: "incidents" },
     incidentNew: { title: "حادث جديد", back: "incidents" },
     actions: { title: "إجراءات سريعة", nav: "actions" },
@@ -807,7 +823,7 @@
       '<div class="sum-box warn"><b>' + MK.ar(highMissed.length) + "</b><span>خطورة عالية فاضلة</span></div>" +
       "</div>" +
       (highMissed.length ? '<p class="subhead">أهم اللي فاضل</p><ul class="missed">' +
-        highMissed.slice(0, 6).map(function (p) { return "<li>" + MK.esc(p.t) + " <small>(" + MK.esc(p.dept) + ")</small></li>"; }).join("") + "</ul>" : '<p class="ok-line">' + MK.ico("check") + " كل نقاط الخطورة العالية اتعدّت</p>") +
+        highMissed.slice(0, 6).map(function (p) { return "<li>" + MK.esc(p.t) + " <small>(" + MK.esc(p.dept) + (MK.clauseOf(p) ? " · جهار " + MK.esc(MK.clauseOf(p)) : "") + ")</small></li>"; }).join("") + "</ul>" : '<p class="ok-line">' + MK.ico("check") + " كل نقاط الخطورة العالية اتعدّت</p>") +
       '<button class="btn btn-primary btn-block" id="saveRound" type="button">احفظ الجولة</button>' +
       '<button class="btn btn-text" id="cancelRound" type="button">رجوع للجولة</button>');
     body.querySelector("#cancelRound").onclick = MK.closeSheet;
@@ -825,9 +841,11 @@
         missed: missed.map(function (p) { return p.code; })
       });
       state.current = null;
+      try { MK.onRoundSaved && MK.onRoundSaved(state.rounds[state.rounds.length - 1]); } catch (e) { }
       MK.save();
       MK.closeSheet();
-      MK.toast("اتحفظت الجولة — " + MK.ar(done) + " نقطة");
+      var made = (state.rounds[state.rounds.length - 1] && state.rounds[state.rounds.length - 1].missed || []).length;
+      MK.toast("اتحفظت الجولة — " + MK.ar(done) + " نقطة" + (made ? " · " + MK.ar(made) + " إجراء تصحيحي" : ""));
       MK.go("history");
     };
   }
@@ -844,6 +862,7 @@
         '<span class="point-state">' + (c ? MK.ico("check") : '<span class="dot"></span>') + "</span>" +
         '<span class="point-txt"><b>' + MK.esc(p.t) + "</b>" +
         '<small><span class="mini-tag t-' + p.type + '">' + tp.label + "</span>" +
+        (MK.clauseOf(p) ? '<span class="mini-tag t-clause">جهار ' + MK.esc(MK.clauseOf(p)) + "</span>" : "") +
         (p.high ? '<span class="mini-tag t-high">خطورة عالية</span>' : "") +
         (c ? " · اتعلّمت " + MK.fmtTime(c.at) : "") + "</small></span></button>";
     }).join("");
@@ -876,7 +895,11 @@
       (already ? '<p class="ok-line">' + MK.ico("check") + " اتعلّمت " + MK.fmtTime(already.at) + "</p>" : "") +
       (p.builtin
         ? '<div class="qr-box"><img src="' + qrFile + '" alt="كود النقطة ' + p.code + '" width="180" height="180" onerror="this.style.display=\'none\'">' +
-          '<span class="code">' + p.code + "</span></div>"
+          '<span class="code">' + p.code + "</span>" +
+          '<span class="clause-line">' + (MK.clauseOf(p)
+            ? "بند جهار: <b>" + MK.esc(MK.clauseOf(p)) + "</b>" + (window.GAHAR_AR && GAHAR_AR[MK.clauseOf(p)] ? " — " + MK.esc(GAHAR_AR[MK.clauseOf(p)]) : "") +
+              '<br><small>المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥</small>'
+            : "لسه مش مربوط ببند جهار — اربطه من الإعدادات") + "</span></div>"
         : '<p class="muted">النقطة دي مضافة منك — استخدم الكود: <b class="code-inline">' + p.code + "</b></p>") +
       '<button class="btn btn-primary btn-block" id="scanBtn" type="button">' + MK.ico("scan") + " امسح الكود بالكاميرا</button>" +
       '<div class="or">أو اكتب الكود</div>' +
@@ -1038,14 +1061,18 @@
         (missed.length
           ? '<p class="subhead">نقاط فاتت</p><ul class="missed">' + missed.map(function (c) {
               var p = MK.pointByCode(c);
-              return "<li>" + MK.esc(p ? p.t : c) + "</li>";
+              return "<li>" + MK.esc(p ? p.t : c) + (p && MK.clauseOf(p) ? ' <small class="clause-inline">جهار ' + MK.esc(MK.clauseOf(p)) + "</small>" : "") + "</li>";
             }).join("") + "</ul>"
           : '<p class="ok-line">' + MK.ico("check") + " كل النقاط اتعلمت</p>") +
+        '<button class="btn btn-text danger" type="button" data-delround="' + r.id + '">حذف الجولة</button>' +
         "</div></details>";
     }).join("");
     root.innerHTML = '<section class="pad"><div class="row-between"><h2>الجولات</h2><span class="muted">' + MK.ar(state.rounds.length) + " جولة</span></div>" + list +
       '<div class="sticky-cta"><button class="btn btn-primary btn-block" data-go="round" type="button">جولة جديدة</button></div></section>';
     root.querySelector("[data-go]").onclick = function () { MK.go("round"); };
+    root.querySelectorAll("[data-delround]").forEach(function (b) {
+      b.onclick = function () { MK.deleteRound(b.dataset.delround); };
+    });
   };
 
   /* ---------- تخزين الصوت محليًا (IndexedDB) ---------- */

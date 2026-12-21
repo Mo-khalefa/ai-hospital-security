@@ -1,0 +1,1282 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><link rel="stylesheet" href="fonts/cairo.css"><style>
+@page { size: A4 portrait; margin: 10mm; } *{box-sizing:border-box}
+body{margin:0;font-family:Cairo,system-ui,sans-serif;color:#0b1a2a}
+.page{page-break-after:always;height:277mm;display:flex;flex-direction:column}
+.page:last-child{page-break-after:auto}
+header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #c9a227;padding-bottom:4px}
+.brand{font-weight:800;font-size:11pt;color:#0b1b2b} .ttl{font-size:10pt;color:#54677d} .pg{font-size:8pt;color:#8a97a6}
+.sub{font-size:8pt;color:#54677d;margin:2mm 0 2mm}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:3.5mm;flex:1}
+.card{border:1px solid #d7e2ee;border-radius:3mm;padding:2mm;text-align:center;display:flex;flex-direction:column;align-items:center}
+.card.ql{border-color:#e4cf92;background:#fffdf5}
+.card img{width:28mm;height:28mm;display:block;margin-bottom:1mm}
+.code{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:7.6pt;direction:ltr}
+.cl{font-size:7pt;color:#0b5560;font-weight:700;direction:ltr}
+.cla{font-size:6.8pt;color:#0b5560}
+.tt{font-size:6.9pt;line-height:1.3;margin-top:.6mm}
+.kd{font-size:6pt;color:#8a97a6;margin-top:auto}
+footer{font-size:6.6pt;color:#8a97a6;text-align:center;padding-top:1.5mm}
+h1{font-size:16pt;margin:0 0 2mm} table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:4mm}
+th,td{border-bottom:1px solid #d7e2ee;padding:2.2mm 1mm;text-align:right} th{color:#54677d;font-size:9pt}
+.legend{display:flex;gap:6mm;font-size:9pt;margin-top:5mm}
+.sw{display:inline-block;width:4mm;height:4mm;border-radius:1mm;border:1px solid #d7e2ee;vertical-align:middle;margin-inline-end:1.5mm}
+.sw.q{background:#fffdf5;border-color:#e4cf92}
+.note{font-size:9pt;color:#54677d;margin-top:6mm;line-height:1.7}
+</style></head><body>
+<section class="page">
+  <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات كل نقطة تفتيش في كل قسم</div><div class="pg">صفحة 1 من 15</div></header>
+  <h1>المحتويات</h1>
+  <table><thead><tr><th>القسم</th><th>عدد النقاط</th><th>الصفحة</th></tr></thead><tbody><tr><td>المداخل والاستقبال والباركنج</td><td>12 نقطة</td><td>2</td></tr><tr><td>الطوارئ</td><td>12 نقطة</td><td>3</td></tr><tr><td>العناية المركزة والحضانات</td><td>12 نقطة</td><td>4</td></tr><tr><td>غرف العمليات والتعقيم</td><td>12 نقطة</td><td>5</td></tr><tr><td>أقسام الدخول</td><td>12 نقطة</td><td>6</td></tr><tr><td>الصيدلية والمخازن</td><td>12 نقطة</td><td>7</td></tr><tr><td>المعمل وبنك الدم</td><td>12 نقطة</td><td>8</td></tr><tr><td>الأشعة</td><td>12 نقطة</td><td>9</td></tr><tr><td>المطبخ والمغسلة</td><td>12 نقطة</td><td>10</td></tr><tr><td>الغازات الطبية والكهرباء والمياه</td><td>12 نقطة</td><td>11</td></tr><tr><td>النفايات الطبية والمشرحة</td><td>12 نقطة</td><td>12</td></tr><tr><td>مخارج الحريق وممرات الإخلاء</td><td>12 نقطة</td><td>13</td></tr><tr><td>غرفة الكاميرات والسيرفرات / IT</td><td>12 نقطة</td><td>14</td></tr><tr><td>سلامة سيبرانية في الأقسام</td><td>12 نقطة</td><td>15</td></tr></tbody></table>
+  <div class="legend"><span><i class="sw"></i>نقاط جولات الأمن والسلامة والصحة</span><span><i class="sw q"></i>نقاط جولة الجودة</span></div>
+  <p class="note">كل نقطة ليها كود مستقل بيتقرأ بكاميرا التطبيق. اطبع القسم اللي محتاجه بس.<br>
+  عمود GAHAR = رقم بند معايير الاعتماد المصرية من <b>دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥</b> (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition، المطبّق من ١ مارس ٢٠٢٥)، والعنوان العربي مترجم من نص الإصدار الإنجليزي. تقدر تعدّل رقم البند من إعدادات التطبيق.</p>
+  <footer>© 2027 Mo Khalefa Ai</footer>
+</section>
+<section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — المداخل والاستقبال والباركنج</div><div class="pg">صفحة 2 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/ENT-1.svg" alt="MKAI-ENT-1">
+      <div class="code">MKAI-ENT-1</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">بوابات الدخول تحت مراقبة أمن ومسجّلة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ENT-2.svg" alt="MKAI-ENT-2">
+      <div class="code">MKAI-ENT-2</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">كل زائر ليه تصريح أو بطاقة زيارة ظاهرة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ENT-3.svg" alt="MKAI-ENT-3">
+      <div class="code">MKAI-ENT-3</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">مفيش دخول من أبواب الخدمة أو السلالم بدون رقابة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ENT-4.svg" alt="MKAI-ENT-4">
+      <div class="code">MKAI-ENT-4</div>
+      <div class="cl">GAHAR EFS.01</div>
+      <div class="cla">سلامة البيئة والمنشأة</div>
+      <div class="tt">إضاءة المداخل والباركنج شغالة بالكامل</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ENT-5.svg" alt="MKAI-ENT-5">
+      <div class="code">MKAI-ENT-5</div>
+      <div class="cl">GAHAR EFS.01</div>
+      <div class="cla">سلامة البيئة والمنشأة</div>
+      <div class="tt">مفيش سيارات واقفة في مسار الطوارئ أو أمام المخارج</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ENT-6.svg" alt="MKAI-ENT-6">
+      <div class="code">MKAI-ENT-6</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">شاشات الاستقبال والتسجيل مقفولة عند تركها</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ENT-1.svg" alt="MKAI-QL-ENT-1">
+      <div class="code">MKAI-QL-ENT-1</div>
+      <div class="cl">GAHAR IPC.04</div>
+      <div class="cla">إرشادات نظافة الأيدي المهنية</div>
+      <div class="tt">موزّعات تعقيم الأيدي عند المدخل والاستقبال شغالة ومليانة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ENT-2.svg" alt="MKAI-QL-ENT-2">
+      <div class="code">MKAI-QL-ENT-2</div>
+      <div class="cl">GAHAR EFS.10</div>
+      <div class="cla">خطة الأجهزة الطبية</div>
+      <div class="tt">الكراسي المتحركة نظيفة والفرامل سليمة، ومفيش كرسي مكسور عند المدخل</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ENT-3.svg" alt="MKAI-QL-ENT-3">
+      <div class="code">MKAI-QL-ENT-3</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">سجل الزوار محدّث: الاسم والوقت ورقم الغرفة لكل زائر</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ENT-4.svg" alt="MKAI-QL-ENT-4">
+      <div class="code">MKAI-QL-ENT-4</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">مفيش أكياس أدوية أو مستلزمات متسابة على الاستقبال من غير اسم صاحبها</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ENT-5.svg" alt="MKAI-QL-ENT-5">
+      <div class="code">MKAI-QL-ENT-5</div>
+      <div class="cl">GAHAR PCC.16</div>
+      <div class="cla">الشكاوى والمقترحات</div>
+      <div class="tt">شكاوى المرضى عند الاستقبال مسجلة وبيرد عليها بتاريخ، ومفيش شكوى مفتوحة أسبوع</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ENT-6.svg" alt="MKAI-QL-ENT-6">
+      <div class="code">MKAI-QL-ENT-6</div>
+      <div class="cl">GAHAR PCC.02</div>
+      <div class="cla">حقوق المريض وأسرته</div>
+      <div class="tt">لوحة حقوق وواجبات المريض ومسار الخدمة معلّقة وواضحة بالعربي</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — الطوارئ</div><div class="pg">صفحة 3 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/ER-1.svg" alt="MKAI-ER-1">
+      <div class="code">MKAI-ER-1</div>
+      <div class="cl">GAHAR ACT.06</div>
+      <div class="cla">انسيابية حركة المرضى</div>
+      <div class="tt">تدفق المرضى منظم ومفيش تكدس على مدخل الطوارئ</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ER-2.svg" alt="MKAI-ER-2">
+      <div class="code">MKAI-ER-2</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">فرد أمن موجود في استقبال الطوارئ وقت الذروة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ER-3.svg" alt="MKAI-ER-3">
+      <div class="code">MKAI-ER-3</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">أدوية المراقبة في خزانة مقفولة وسجل الصرف محدّث</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ER-4.svg" alt="MKAI-ER-4">
+      <div class="code">MKAI-ER-4</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">أسطوانات الأكسجين مثبتة وبعيدة عن مصادر الحرارة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ER-5.svg" alt="MKAI-ER-5">
+      <div class="code">MKAI-ER-5</div>
+      <div class="cl">GAHAR EFS.01</div>
+      <div class="cla">سلامة البيئة والمنشأة</div>
+      <div class="tt">مسارات الإنعاش والأجهزة خالية من العوائق</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ER-6.svg" alt="MKAI-ER-6">
+      <div class="code">MKAI-ER-6</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">جهاز التسجيل أو تتبع المرضى مفتوح على حساب شخصي مقفول</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ER-1.svg" alt="MKAI-QL-ER-1">
+      <div class="code">MKAI-QL-ER-1</div>
+      <div class="cl">GAHAR IPC.04</div>
+      <div class="cla">إرشادات نظافة الأيدي المهنية</div>
+      <div class="tt">موزّعات تعقيم الأيدي عند كل سرير طوارئ شغالة، والفريق بيعقّم قبل وبعد كل مريض</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ER-2.svg" alt="MKAI-QL-ER-2">
+      <div class="code">MKAI-QL-ER-2</div>
+      <div class="cl">GAHAR ACT.03</div>
+      <div class="cla">التعرّف على هوية المريض</div>
+      <div class="tt">كل مريض داخل الطوارئ لابس سوار تعريف فيه الاسم ورقم الملف</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ER-3.svg" alt="MKAI-QL-ER-3">
+      <div class="code">MKAI-QL-ER-3</div>
+      <div class="cl">GAHAR ICD.06</div>
+      <div class="cla">التقييم الطبي للمريض</div>
+      <div class="tt">ملف مريض الطوارئ فيه وقت الدخول والتشخيص المبدئي وتوقيع الطبيب</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ER-4.svg" alt="MKAI-QL-ER-4">
+      <div class="code">MKAI-QL-ER-4</div>
+      <div class="cl">GAHAR MMS.06</div>
+      <div class="cla">الأدوية عالية الخطورة والإلكتروليتات المركّزة</div>
+      <div class="tt">أدوية الطوارئ عالية الخطورة (الأنسولين والبوتاسيوم...) في مكان مميز ومكتوب عليها تحذير</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ER-5.svg" alt="MKAI-QL-ER-5">
+      <div class="code">MKAI-QL-ER-5</div>
+      <div class="cl">GAHAR PCC.05</div>
+      <div class="cla">تواصل المرضى والأسر مع الفريق</div>
+      <div class="tt">وقت الانتظار مكتوب على شاشة أو لوحة، وفيه حد بيشرح للمرضى سبب التأخير</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ER-6.svg" alt="MKAI-QL-ER-6">
+      <div class="code">MKAI-QL-ER-6</div>
+      <div class="cl">GAHAR ICD.03</div>
+      <div class="cla">خدمات الطوارئ</div>
+      <div class="tt">بروتوكول فرز المرضى (Triage) معلّق ومطبّق، وكل مريض متسجل بلون الفرز</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — العناية المركزة والحضانات</div><div class="pg">صفحة 4 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/ICU-1.svg" alt="MKAI-ICU-1">
+      <div class="code">MKAI-ICU-1</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">الأكسجين والغازات موصّلة ومثبتة وبدون تسريب</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ICU-2.svg" alt="MKAI-ICU-2">
+      <div class="code">MKAI-ICU-2</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">كهرباء احتياطية متاحة والأجهزة على مقابس الطوارئ</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ICU-3.svg" alt="MKAI-ICU-3">
+      <div class="code">MKAI-ICU-3</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">أجهزة المراقبة المتصلة على شبكة معزولة عن شبكة الزوار</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ICU-4.svg" alt="MKAI-ICU-4">
+      <div class="code">MKAI-ICU-4</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">الدخول مقيّد وباب الوحدة مقفول</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ICU-5.svg" alt="MKAI-ICU-5">
+      <div class="code">MKAI-ICU-5</div>
+      <div class="cl">GAHAR CSS.02</div>
+      <div class="cla">الإنذارات الحرجة</div>
+      <div class="tt">إنذارات الأجهزة مسموعة ومش مكتومة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/ICU-6.svg" alt="MKAI-ICU-6">
+      <div class="code">MKAI-ICU-6</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">كابلات وأسلاك مشدودة ومفيش توصيلات مؤقتة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ICU-1.svg" alt="MKAI-QL-ICU-1">
+      <div class="code">MKAI-QL-ICU-1</div>
+      <div class="cl">GAHAR IPC.04</div>
+      <div class="cla">إرشادات نظافة الأيدي المهنية</div>
+      <div class="tt">حوض غسل الأيدي عند مدخل الوحدة فيه صابون ومطهّر ومناشف ورقية، مفيش حاجة ناقصة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ICU-2.svg" alt="MKAI-QL-ICU-2">
+      <div class="code">MKAI-QL-ICU-2</div>
+      <div class="cl">GAHAR ICD.10</div>
+      <div class="cla">تقييم ومنع السقوط</div>
+      <div class="tt">كل مريض عنده سوار تعريف وتقييم خطر السقوط متسجل في الملف</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ICU-3.svg" alt="MKAI-QL-ICU-3">
+      <div class="code">MKAI-QL-ICU-3</div>
+      <div class="cl">GAHAR ICD.07</div>
+      <div class="cla">التقييم التمريضي للمريض</div>
+      <div class="tt">مخطط الملاحظات (Vitals) مكتوب كل ساعة على الأقل وبختم أو توقيع الممرض</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ICU-4.svg" alt="MKAI-QL-ICU-4">
+      <div class="code">MKAI-QL-ICU-4</div>
+      <div class="cl">GAHAR MMS.06</div>
+      <div class="cla">الأدوية عالية الخطورة والإلكتروليتات المركّزة</div>
+      <div class="tt">أدوية التهدئة والمخدرات في خزانة مقفولة والرصيد محسوب كل وردية</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ICU-5.svg" alt="MKAI-QL-ICU-5">
+      <div class="code">MKAI-QL-ICU-5</div>
+      <div class="cl">GAHAR PCC.07</div>
+      <div class="cla">تثقيف المريض وأسرته</div>
+      <div class="tt">الفريق بيشرح للمريض أو مرافقه الحالة وخطة العلاج مرة كل وردية</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-ICU-6.svg" alt="MKAI-QL-ICU-6">
+      <div class="code">MKAI-QL-ICU-6</div>
+      <div class="cl">GAHAR WFM.02</div>
+      <div class="cla">خطة القوى العاملة</div>
+      <div class="tt">نسبة الممرضين للمرضى مطابقة للمعيار المكتوب، ومفيش وردية ناقصة</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — غرف العمليات والتعقيم</div><div class="pg">صفحة 5 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/OR-1.svg" alt="MKAI-OR-1">
+      <div class="code">MKAI-OR-1</div>
+      <div class="cl">GAHAR IPC.05</div>
+      <div class="cla">معدات الوقاية الشخصية</div>
+      <div class="tt">الدخول عن طريق غرفة تغيير الملابس بس</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/OR-2.svg" alt="MKAI-OR-2">
+      <div class="code">MKAI-OR-2</div>
+      <div class="cl">GAHAR SAS.09</div>
+      <div class="cla">عدّ الأدوات والإسفنج</div>
+      <div class="tt">عدّ الأدوات والمشارح قبل وبعد العملية مسجّل</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/OR-3.svg" alt="MKAI-OR-3">
+      <div class="code">MKAI-OR-3</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">الغازات الطبية موصّلة ومثبتة والمنظمات سليمة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/OR-4.svg" alt="MKAI-OR-4">
+      <div class="code">MKAI-OR-4</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">حاويات المخلفات الحادة في مكانها ومش ممتلئة زيادة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/OR-5.svg" alt="MKAI-OR-5">
+      <div class="code">MKAI-OR-5</div>
+      <div class="cl">GAHAR IPC.15</div>
+      <div class="cla">ضبط جودة التطهير والتعقيم</div>
+      <div class="tt">سجل دورات جهاز التعقيم (الأوتوكلاف) محدّث</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/OR-6.svg" alt="MKAI-OR-6">
+      <div class="code">MKAI-OR-6</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">مفيش تخزين في ممرات غرف العمليات</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-OR-1.svg" alt="MKAI-QL-OR-1">
+      <div class="code">MKAI-QL-OR-1</div>
+      <div class="cl">GAHAR IPC.05</div>
+      <div class="cla">معدات الوقاية الشخصية</div>
+      <div class="tt">لبس الجراحة معتمد، وكل فرد في الغرفة لابس الكمامة والقبعة صح</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-OR-2.svg" alt="MKAI-QL-OR-2">
+      <div class="code">MKAI-QL-OR-2</div>
+      <div class="cl">GAHAR SAS.07</div>
+      <div class="cla">التوقف التحققي قبل الإجراء</div>
+      <div class="tt">قائمة التحقق الجراحية (Sign-in / Time-out / Sign-out) بتتملى قبل وبعد كل عملية</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-OR-3.svg" alt="MKAI-QL-OR-3">
+      <div class="code">MKAI-QL-OR-3</div>
+      <div class="cl">GAHAR SAS.08</div>
+      <div class="cla">تقرير العملية</div>
+      <div class="tt">تقرير العملية مكتوب فيه الجراح والفريق والتشخيص والإجراء ومتوقّع</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-OR-4.svg" alt="MKAI-QL-OR-4">
+      <div class="code">MKAI-QL-OR-4</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">صلاحية محلول التخدير والمحاليل الوريدية مكتوبة، ومفيش زجاجة مفتوحة من غير تاريخ</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-OR-5.svg" alt="MKAI-QL-OR-5">
+      <div class="code">MKAI-QL-OR-5</div>
+      <div class="cl">GAHAR PCC.08</div>
+      <div class="cla">الموافقة المستنيرة</div>
+      <div class="tt">شرح ما قبل العملية (الإجراء والمخاطر والصيام) متسجل في الملف ومعاه موافقة موقعة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-OR-6.svg" alt="MKAI-QL-OR-6">
+      <div class="code">MKAI-QL-OR-6</div>
+      <div class="cl">GAHAR IPC.15</div>
+      <div class="cla">ضبط جودة التطهير والتعقيم</div>
+      <div class="tt">سجل دورات التعقيم (الأوتوكلاف) محدّث فيه رقم الدورة ونتيجة المؤشر</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — أقسام الدخول</div><div class="pg">صفحة 6 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/WARD-1.svg" alt="MKAI-WARD-1">
+      <div class="code">MKAI-WARD-1</div>
+      <div class="cl">GAHAR ACT.08</div>
+      <div class="cla">التسليم والتسلّم بين الفرق</div>
+      <div class="tt">تسليم الوردية مكتوب وواضح (مرضى، أجهزة، أدوية)</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WARD-2.svg" alt="MKAI-WARD-2">
+      <div class="code">MKAI-WARD-2</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">الأدوية مخزنة في مكان مقفول ودرجة حرارتها مناسبة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WARD-3.svg" alt="MKAI-WARD-3">
+      <div class="code">MKAI-WARD-3</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">كابلات وأجهزة مشدودة وآمنة ومفيش توصيلات مؤقتة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WARD-4.svg" alt="MKAI-WARD-4">
+      <div class="code">MKAI-WARD-4</div>
+      <div class="cl">GAHAR EFS.01</div>
+      <div class="cla">سلامة البيئة والمنشأة</div>
+      <div class="tt">أرضيات جافة ومفيش حواف أو عوائق في الممر</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WARD-5.svg" alt="MKAI-WARD-5">
+      <div class="code">MKAI-WARD-5</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">مفيش شخص غير مصرّح له داخل غرف المرضى</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WARD-6.svg" alt="MKAI-WARD-6">
+      <div class="code">MKAI-WARD-6</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">شاشة السجلات الطبية مقفولة عند تركها</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WARD-1.svg" alt="MKAI-QL-WARD-1">
+      <div class="code">MKAI-QL-WARD-1</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">فصل النفايات الطبية عن العادية مطبّق في الأوض، والأكياس بلونها الصح ومش ممتلئة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WARD-2.svg" alt="MKAI-QL-WARD-2">
+      <div class="code">MKAI-QL-WARD-2</div>
+      <div class="cl">GAHAR ICD.10</div>
+      <div class="cla">تقييم ومنع السقوط</div>
+      <div class="tt">تقييم خطر السقوط والقرح متسجل لكل مريض خلال ٢٤ ساعة من الدخول</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WARD-3.svg" alt="MKAI-QL-WARD-3">
+      <div class="code">MKAI-QL-WARD-3</div>
+      <div class="cl">GAHAR PCC.08</div>
+      <div class="cla">الموافقة المستنيرة</div>
+      <div class="tt">أوراق الموافقة على العلاج والإجراءات موقعة من المريض أو مرافقه بتاريخ</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WARD-4.svg" alt="MKAI-QL-WARD-4">
+      <div class="code">MKAI-QL-WARD-4</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">أدوية المريض مكتوب عليها اسمه ورقم السرير، ومفيش دواء من غير تاريخ بداية</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WARD-5.svg" alt="MKAI-QL-WARD-5">
+      <div class="code">MKAI-QL-WARD-5</div>
+      <div class="cl">GAHAR PCC.16</div>
+      <div class="cla">الشكاوى والمقترحات</div>
+      <div class="tt">شكاوى القسم مسجلة، وفيها اسم المبلّغ ورد الفريق والتاريخ</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WARD-6.svg" alt="MKAI-QL-WARD-6">
+      <div class="code">MKAI-QL-WARD-6</div>
+      <div class="cl">GAHAR ACT.08</div>
+      <div class="cla">التسليم والتسلّم بين الفرق</div>
+      <div class="tt">تسليم الوردية مكتوب (SBAR) وموقّع من الورديتين</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — الصيدلية والمخازن</div><div class="pg">صفحة 7 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/PHARM-1.svg" alt="MKAI-PHARM-1">
+      <div class="code">MKAI-PHARM-1</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">أدوية المراقبة في خزانة مقفولة وبسجل صرف</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/PHARM-2.svg" alt="MKAI-PHARM-2">
+      <div class="code">MKAI-PHARM-2</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">مفيش أدوية منتهية الصلاحية على الرفوف</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/PHARM-3.svg" alt="MKAI-PHARM-3">
+      <div class="code">MKAI-PHARM-3</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">أقفال المخزن سليمة والوصول للمصرّح لهم بس</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/PHARM-4.svg" alt="MKAI-PHARM-4">
+      <div class="code">MKAI-PHARM-4</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">درجة حرارة ثلاجات الأدوية مسجّلة وفي المدى</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/PHARM-5.svg" alt="MKAI-PHARM-5">
+      <div class="code">MKAI-PHARM-5</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">المواد الخطرة مفصولة عن الأدوية العادية</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/PHARM-6.svg" alt="MKAI-PHARM-6">
+      <div class="code">MKAI-PHARM-6</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">نظام صرف الأدوية مفتوح على حساب شخصي مقفول</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-PHARM-1.svg" alt="MKAI-QL-PHARM-1">
+      <div class="code">MKAI-QL-PHARM-1</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">المخزن نظيف ومكيّف ودرجة الحرارة والرطوبة متسجلة يوميًا</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-PHARM-2.svg" alt="MKAI-QL-PHARM-2">
+      <div class="code">MKAI-QL-PHARM-2</div>
+      <div class="cl">GAHAR MMS.07</div>
+      <div class="cla">الأدوية المتشابهة في الشكل أو الاسم</div>
+      <div class="tt">أدوية التشابه في الاسم أو الشكل (Look-alike / Sound-alike) مفصولة ومكتوب عليها تحذير</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-PHARM-3.svg" alt="MKAI-QL-PHARM-3">
+      <div class="code">MKAI-QL-PHARM-3</div>
+      <div class="cl">GAHAR MMS.14</div>
+      <div class="cla">صرف الأدوية</div>
+      <div class="tt">سجل صرف الأدوية المخدرة متكامل ومطابق للرصيد الفعلي</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-PHARM-4.svg" alt="MKAI-QL-PHARM-4">
+      <div class="code">MKAI-QL-PHARM-4</div>
+      <div class="cl">GAHAR MMS.04</div>
+      <div class="cla">تخزين الأدوية ووسمها</div>
+      <div class="tt">مفيش دواء منتهي الصلاحية أو قريب الانتهاء (٣ شهور) على رف الصرف</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-PHARM-5.svg" alt="MKAI-QL-PHARM-5">
+      <div class="code">MKAI-QL-PHARM-5</div>
+      <div class="cl">GAHAR MMS.15</div>
+      <div class="cla">إعطاء الأدوية</div>
+      <div class="tt">وقت استلام الدواء مناسب، وفيه شرح للمريض عن طريقة الاستخدام والجرعة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-PHARM-6.svg" alt="MKAI-QL-PHARM-6">
+      <div class="code">MKAI-QL-PHARM-6</div>
+      <div class="cl">GAHAR MMS.14</div>
+      <div class="cla">صرف الأدوية</div>
+      <div class="tt">سياسة إرجاع الأدوية معلّقة والإرجاع مسجّل، ومفيش أدوية مرتجعة على رف الصرف</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — المعمل وبنك الدم</div><div class="pg">صفحة 8 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/LAB-1.svg" alt="MKAI-LAB-1">
+      <div class="code">MKAI-LAB-1</div>
+      <div class="cl">GAHAR DAS.15</div>
+      <div class="cla">استلام العينات وتتبعها</div>
+      <div class="tt">نقل العينات في حاويات مغلقة وعلى مسار مخصص</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/LAB-2.svg" alt="MKAI-LAB-2">
+      <div class="code">MKAI-LAB-2</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">النفايات الحيوية في حاويات مخصصة ومغلقة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/LAB-3.svg" alt="MKAI-LAB-3">
+      <div class="code">MKAI-LAB-3</div>
+      <div class="cl">GAHAR DAS.28</div>
+      <div class="cla">تخزين ووسم الدم</div>
+      <div class="tt">سلسلة تبريد بنك الدم مسجّلة ودرجة الحرارة في المدى</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/LAB-4.svg" alt="MKAI-LAB-4">
+      <div class="code">MKAI-LAB-4</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">الدخول للمعمل مقتصر على العاملين</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/LAB-5.svg" alt="MKAI-LAB-5">
+      <div class="code">MKAI-LAB-5</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">المواد الكيميائية في خزانة جيدة التهوية وبعيدة عن الحرارة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/LAB-6.svg" alt="MKAI-LAB-6">
+      <div class="code">MKAI-LAB-6</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">حاويات الأدوات الحادة في مكانها ومش ممتلئة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-LAB-1.svg" alt="MKAI-QL-LAB-1">
+      <div class="code">MKAI-QL-LAB-1</div>
+      <div class="cl">GAHAR DAS.15</div>
+      <div class="cla">استلام العينات وتتبعها</div>
+      <div class="tt">كل عينة ليها غطا وبلاكة، ومفيش عينة مفتوحة على شغل المعمل</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-LAB-2.svg" alt="MKAI-QL-LAB-2">
+      <div class="code">MKAI-QL-LAB-2</div>
+      <div class="cl">GAHAR ACT.03</div>
+      <div class="cla">التعرّف على هوية المريض</div>
+      <div class="tt">التعريف على المريض قبل سحب العينة بالاسم ورقم الملف والسوار مش برقم السرير</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-LAB-3.svg" alt="MKAI-QL-LAB-3">
+      <div class="code">MKAI-QL-LAB-3</div>
+      <div class="cl">GAHAR ICD.19</div>
+      <div class="cla">النتائج الحرجة</div>
+      <div class="tt">النتائج الحرجة بتتبلّغ وبتتسجل باسم اللي استلم والوقت</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-LAB-4.svg" alt="MKAI-QL-LAB-4">
+      <div class="code">MKAI-QL-LAB-4</div>
+      <div class="cl">GAHAR DAS.12</div>
+      <div class="cla">إدارة الكواشف والمحاليل</div>
+      <div class="tt">الكواشف والمحاليل مكتوب عليها تاريخ الفتح والصلاحية، ومفيش كاشف منتهي</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-LAB-5.svg" alt="MKAI-QL-LAB-5">
+      <div class="code">MKAI-QL-LAB-5</div>
+      <div class="cl">GAHAR DAS.21</div>
+      <div class="cla">زمن إصدار نتائج المعمل</div>
+      <div class="tt">وقت ظهور النتيجة مكتوب للمريض، والتأخير بيتبلّغ بيه</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-LAB-6.svg" alt="MKAI-QL-LAB-6">
+      <div class="code">MKAI-QL-LAB-6</div>
+      <div class="cl">GAHAR DAS.28</div>
+      <div class="cla">تخزين ووسم الدم</div>
+      <div class="tt">سجل درجة حرارة ثلاجة الدم متسجل، وفصيلة الدم مطابقة للطلب قبل النقل</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — الأشعة</div><div class="pg">صفحة 9 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/RAD-1.svg" alt="MKAI-RAD-1">
+      <div class="code">MKAI-RAD-1</div>
+      <div class="cl">GAHAR DAS.09</div>
+      <div class="cla">السلامة الإشعاعية</div>
+      <div class="tt">لافتات التحذير الإشعاعي واضحة على الأبواب</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/RAD-2.svg" alt="MKAI-RAD-2">
+      <div class="code">MKAI-RAD-2</div>
+      <div class="cl">GAHAR DAS.09</div>
+      <div class="cla">السلامة الإشعاعية</div>
+      <div class="tt">الحماية الرصاصية (مآزر/دروع) متاحة وسليمة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/RAD-3.svg" alt="MKAI-RAD-3">
+      <div class="code">MKAI-RAD-3</div>
+      <div class="cl">GAHAR DAS.09</div>
+      <div class="cla">السلامة الإشعاعية</div>
+      <div class="tt">مفيش دخول لغير المصرّح له أثناء التصوير</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/RAD-4.svg" alt="MKAI-RAD-4">
+      <div class="code">MKAI-RAD-4</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">أجهزة التصوير المتصلة مسجّلة على الشبكة الطبية</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/RAD-5.svg" alt="MKAI-RAD-5">
+      <div class="code">MKAI-RAD-5</div>
+      <div class="cl">GAHAR DAS.05</div>
+      <div class="cla">ضبط جودة الأشعة</div>
+      <div class="tt">ملصق فحص الجودة على الأجهزة ساري</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/RAD-6.svg" alt="MKAI-RAD-6">
+      <div class="code">MKAI-RAD-6</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">مفيش تخزين في غرفة الأشعة أو أمام الأجهزة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-RAD-1.svg" alt="MKAI-QL-RAD-1">
+      <div class="code">MKAI-QL-RAD-1</div>
+      <div class="cl">GAHAR IPC.09</div>
+      <div class="cla">تنظيف وتطهير البيئة</div>
+      <div class="tt">الأجهزة وأحواض الأشعة بتتنضف بعد كل مريض، والمناديل الواقية متاحة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-RAD-2.svg" alt="MKAI-QL-RAD-2">
+      <div class="code">MKAI-QL-RAD-2</div>
+      <div class="cl">GAHAR PCC.08</div>
+      <div class="cla">الموافقة المستنيرة</div>
+      <div class="tt">قبل الأشعة بمادة صبغة: الحساسية ووظائف الكلى متسجلة والموافقة موجودة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-RAD-3.svg" alt="MKAI-QL-RAD-3">
+      <div class="code">MKAI-QL-RAD-3</div>
+      <div class="cl">GAHAR DAS.07</div>
+      <div class="cla">تقارير الأشعة</div>
+      <div class="tt">تقرير الأشعة فيه اسم المريض والتاريخ والعضو المصوّر وتوقيع أخصائي الأشعة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-RAD-4.svg" alt="MKAI-QL-RAD-4">
+      <div class="code">MKAI-QL-RAD-4</div>
+      <div class="cl">GAHAR DAS.04</div>
+      <div class="cla">مرحلة ما قبل الفحص</div>
+      <div class="tt">مادة الصبغة محفوظة في مكان مظلم ودرجة حرارتها مناسبة وصلاحيتها سارية</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-RAD-5.svg" alt="MKAI-QL-RAD-5">
+      <div class="code">MKAI-QL-RAD-5</div>
+      <div class="cl">GAHAR PCC.05</div>
+      <div class="cla">تواصل المرضى والأسر مع الفريق</div>
+      <div class="tt">وقت الانتظار والتحضير مشروح للمريض، والحوامل بيتسألوا قبل التصوير</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-RAD-6.svg" alt="MKAI-QL-RAD-6">
+      <div class="code">MKAI-QL-RAD-6</div>
+      <div class="cl">GAHAR DAS.09</div>
+      <div class="cla">السلامة الإشعاعية</div>
+      <div class="tt">الحماية الإشعاعية: المريض والمرافق لابسين واقي، والفريق لابس شارة قياس الجرعة</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — المطبخ والمغسلة</div><div class="pg">صفحة 10 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/KITCHEN-1.svg" alt="MKAI-KITCHEN-1">
+      <div class="code">MKAI-KITCHEN-1</div>
+      <div class="cl">GAHAR IPC.20</div>
+      <div class="cla">سلامة الخدمات الغذائية</div>
+      <div class="tt">سلامة الغذاء: تواريخ ومخزون وتغطية سليمة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/KITCHEN-2.svg" alt="MKAI-KITCHEN-2">
+      <div class="code">MKAI-KITCHEN-2</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">أنظمة إطفاء المطبخ والشفاط سليمة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/KITCHEN-3.svg" alt="MKAI-KITCHEN-3">
+      <div class="code">MKAI-KITCHEN-3</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">كيماويات الغسيل في مكان مقفول ومعلّم</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/KITCHEN-4.svg" alt="MKAI-KITCHEN-4">
+      <div class="code">MKAI-KITCHEN-4</div>
+      <div class="cl">GAHAR IPC.20</div>
+      <div class="cla">سلامة الخدمات الغذائية</div>
+      <div class="tt">مسار الطعام النظيف مفصول عن الملوث</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/KITCHEN-5.svg" alt="MKAI-KITCHEN-5">
+      <div class="code">MKAI-KITCHEN-5</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">الدخول للمطبخ مقتصر على العاملين</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/KITCHEN-6.svg" alt="MKAI-KITCHEN-6">
+      <div class="code">MKAI-KITCHEN-6</div>
+      <div class="cl">GAHAR EFS.01</div>
+      <div class="cla">سلامة البيئة والمنشأة</div>
+      <div class="tt">أرضيات غير زلقة ومصارف سليمة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-KITCHEN-1.svg" alt="MKAI-QL-KITCHEN-1">
+      <div class="code">MKAI-QL-KITCHEN-1</div>
+      <div class="cl">GAHAR IPC.20</div>
+      <div class="cla">سلامة الخدمات الغذائية</div>
+      <div class="tt">العاملين لابسين زي نظيف وغطاء رأس، وغسل الأيدي قبل تجهيز الأكل</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-KITCHEN-2.svg" alt="MKAI-QL-KITCHEN-2">
+      <div class="code">MKAI-QL-KITCHEN-2</div>
+      <div class="cl">GAHAR ICD.13</div>
+      <div class="cla">الاحتياجات الغذائية</div>
+      <div class="tt">الوجبات بتوصل بلون النظام الغذائي المطلوب (سكري / قليل الملح / سائل) ومطابقة لكشف المرضى</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-KITCHEN-3.svg" alt="MKAI-QL-KITCHEN-3">
+      <div class="code">MKAI-QL-KITCHEN-3</div>
+      <div class="cl">GAHAR IPC.20</div>
+      <div class="cla">سلامة الخدمات الغذائية</div>
+      <div class="tt">سجل حرارة الثلاجات والمجمدات متسجل مرتين يوميًا</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-KITCHEN-4.svg" alt="MKAI-QL-KITCHEN-4">
+      <div class="code">MKAI-QL-KITCHEN-4</div>
+      <div class="cl">GAHAR IPC.20</div>
+      <div class="cla">سلامة الخدمات الغذائية</div>
+      <div class="tt">مفيش أغذية منتهية الصلاحية، والتخزين بعيد عن الأرض والحوائط</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-KITCHEN-5.svg" alt="MKAI-QL-KITCHEN-5">
+      <div class="code">MKAI-QL-KITCHEN-5</div>
+      <div class="cl">GAHAR PCC.16</div>
+      <div class="cla">الشكاوى والمقترحات</div>
+      <div class="tt">شكاوى الأكل مسجلة وبتتراجع، والوجبات المرفوضة بترجع بتقرير</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-KITCHEN-6.svg" alt="MKAI-QL-KITCHEN-6">
+      <div class="code">MKAI-QL-KITCHEN-6</div>
+      <div class="cl">GAHAR IPC.20</div>
+      <div class="cla">سلامة الخدمات الغذائية</div>
+      <div class="tt">عينات الأكل محفوظة ٤٨ ساعة ومكتوب عليها التاريخ والوجبة</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — الغازات الطبية والكهرباء والمياه</div><div class="pg">صفحة 11 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/GAS-1.svg" alt="MKAI-GAS-1">
+      <div class="code">MKAI-GAS-1</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">مستودع الأكسجين جيد التهوية ومؤمّن</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/GAS-2.svg" alt="MKAI-GAS-2">
+      <div class="code">MKAI-GAS-2</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">الأسطوانات الممتلئة والفارغة مفصولة ومثبتة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/GAS-3.svg" alt="MKAI-GAS-3">
+      <div class="code">MKAI-GAS-3</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">المولدات مُجرّبة تحت الحمل وسجل التشغيل محدّث</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/GAS-4.svg" alt="MKAI-GAS-4">
+      <div class="code">MKAI-GAS-4</div>
+      <div class="cl">GAHAR EFS.12</div>
+      <div class="cla">خدمات المياه</div>
+      <div class="tt">خزانات المياه مغلقة ومعلّمة وآخر تنظيف مسجّل</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/GAS-5.svg" alt="MKAI-GAS-5">
+      <div class="code">MKAI-GAS-5</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">لوحات الكهرباء مقفولة ومعلّمة ومفيش توصيلات عشوائية</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/GAS-6.svg" alt="MKAI-GAS-6">
+      <div class="code">MKAI-GAS-6</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">إنارة الطوارئ على مسار المولدات شغالة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-GAS-1.svg" alt="MKAI-QL-GAS-1">
+      <div class="code">MKAI-QL-GAS-1</div>
+      <div class="cl">GAHAR EFS.12</div>
+      <div class="cla">خدمات المياه</div>
+      <div class="tt">خزانات المياه نظيفة ومتسجل تاريخ آخر تعقيم</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-GAS-2.svg" alt="MKAI-QL-GAS-2">
+      <div class="code">MKAI-QL-GAS-2</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">أسطوانات الأكسجين مربوطة وواقفة، ومفيش أسطوانة على الأرض أو في ممر</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-GAS-3.svg" alt="MKAI-QL-GAS-3">
+      <div class="code">MKAI-QL-GAS-3</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">سجل فحص الغازات والمنظمات محدّث وفيه قراءات الضغط</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-GAS-4.svg" alt="MKAI-QL-GAS-4">
+      <div class="code">MKAI-QL-GAS-4</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">المولد الاحتياطي بيتشغّل تجريبيًا كل أسبوع ومتسجل نتيجة الاختبار</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-GAS-5.svg" alt="MKAI-QL-GAS-5">
+      <div class="code">MKAI-QL-GAS-5</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">انقطاع المياه أو الكهرباء بيتبلّغ عنه القسم المسؤول وبيتسجل وقت الرجوع</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-GAS-6.svg" alt="MKAI-QL-GAS-6">
+      <div class="code">MKAI-QL-GAS-6</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">لوحة المفاتيح الكهربائية معلّمة، ومفيش توصيلات مؤقتة أو أسلاك مكشوفة</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — النفايات الطبية والمشرحة</div><div class="pg">صفحة 12 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/WASTE-1.svg" alt="MKAI-WASTE-1">
+      <div class="code">MKAI-WASTE-1</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">فصل النفايات (حادة/معدية/عادية) حسب الأكواد</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WASTE-2.svg" alt="MKAI-WASTE-2">
+      <div class="code">MKAI-WASTE-2</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">منطقة تجميع النفايات مقفولة وبعيدة عن مسار المرضى</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WASTE-3.svg" alt="MKAI-WASTE-3">
+      <div class="code">MKAI-WASTE-3</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">النقل الداخلي في عربات مخصصة وبمواعيد</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WASTE-4.svg" alt="MKAI-WASTE-4">
+      <div class="code">MKAI-WASTE-4</div>
+      <div class="cl">GAHAR IPC.21</div>
+      <div class="cla">الرعاية بعد الوفاة</div>
+      <div class="tt">المشرحة مقفولة والوصول مسجّل</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WASTE-5.svg" alt="MKAI-WASTE-5">
+      <div class="code">MKAI-WASTE-5</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">مفيش حاويات ممتلئة أو مسكوبة في الممرات</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/WASTE-6.svg" alt="MKAI-WASTE-6">
+      <div class="code">MKAI-WASTE-6</div>
+      <div class="cl">GAHAR IPC.05</div>
+      <div class="cla">معدات الوقاية الشخصية</div>
+      <div class="tt">غسل الأيدي ومعدات الحماية متاحة للعاملين</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WASTE-1.svg" alt="MKAI-QL-WASTE-1">
+      <div class="code">MKAI-QL-WASTE-1</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">النفايات الحادة في صندوق أصفر مقاوم للثقب ومش ممتلئ فوق العلامة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WASTE-2.svg" alt="MKAI-QL-WASTE-2">
+      <div class="code">MKAI-QL-WASTE-2</div>
+      <div class="cl">GAHAR IPC.05</div>
+      <div class="cla">معدات الوقاية الشخصية</div>
+      <div class="tt">عامل النفايات لابس معدات الوقاية (جوانتي وماسك ومداس) وبيتعامل مع الأكياس صح</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WASTE-3.svg" alt="MKAI-QL-WASTE-3">
+      <div class="code">MKAI-QL-WASTE-3</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">سجل التخلص من النفايات فيه الوزن والتاريخ واسم الشركة المتعاقدة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WASTE-4.svg" alt="MKAI-QL-WASTE-4">
+      <div class="code">MKAI-QL-WASTE-4</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">أكياس النفايات باللون الصح، ومفيش كيس طبي في سلة عادية</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WASTE-5.svg" alt="MKAI-QL-WASTE-5">
+      <div class="code">MKAI-QL-WASTE-5</div>
+      <div class="cl">GAHAR EFS.06</div>
+      <div class="cla">المواد الخطرة وإدارة النفايات</div>
+      <div class="tt">مفيش روائح أو تسريب في مسار نقل النفايات، والشكاوى بتتسجل</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-WASTE-6.svg" alt="MKAI-QL-WASTE-6">
+      <div class="code">MKAI-QL-WASTE-6</div>
+      <div class="cl">GAHAR IPC.21</div>
+      <div class="cla">الرعاية بعد الوفاة</div>
+      <div class="tt">المشرحة مقفولة ومفيش دخول غير مصرح، وسجل الدخول موجود</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — مخارج الحريق وممرات الإخلاء</div><div class="pg">صفحة 13 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/FIRE-1.svg" alt="MKAI-FIRE-1">
+      <div class="code">MKAI-FIRE-1</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">مخارج الطوارئ مفتوحة ومش مقفولة بالمفاتيح</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/FIRE-2.svg" alt="MKAI-FIRE-2">
+      <div class="code">MKAI-FIRE-2</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">ممرات الإخلاء خالية من التخزين والأسرّة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/FIRE-3.svg" alt="MKAI-FIRE-3">
+      <div class="code">MKAI-FIRE-3</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">طفايات الحريق في مكانها وصالحة والتاريخ ساري</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/FIRE-4.svg" alt="MKAI-FIRE-4">
+      <div class="code">MKAI-FIRE-4</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">إنارة الطوارئ ولوحات الإخلاء واضحة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/FIRE-5.svg" alt="MKAI-FIRE-5">
+      <div class="code">MKAI-FIRE-5</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">أبواب الحريق بتقفل لوحدها ومش مثبّتة مفتوحة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/FIRE-6.svg" alt="MKAI-FIRE-6">
+      <div class="code">MKAI-FIRE-6</div>
+      <div class="cl">GAHAR EFS.13</div>
+      <div class="cla">خطة الكوارث</div>
+      <div class="tt">نقطة تجمع الإخلاء معروفة ومعلّمة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-FIRE-1.svg" alt="MKAI-QL-FIRE-1">
+      <div class="code">MKAI-QL-FIRE-1</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">مخارج الطوارئ بتتفتح من الداخل ومفيش قفل بالسلاسل</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-FIRE-2.svg" alt="MKAI-QL-FIRE-2">
+      <div class="code">MKAI-QL-FIRE-2</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">خطة الإخلاء ومسار الهروب معلّقين في كل دور، والإنارة الطارئة شغالة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-FIRE-3.svg" alt="MKAI-QL-FIRE-3">
+      <div class="code">MKAI-QL-FIRE-3</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">سجل فحص طفايات الحريق وكاشفات الدخان محدّث ومكتوب عليه التاريخ</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-FIRE-4.svg" alt="MKAI-QL-FIRE-4">
+      <div class="code">MKAI-QL-FIRE-4</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">الطفايات في مكانها وضغطها في النطاق الأخضر ومفيش طفاية مستهلكة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-FIRE-5.svg" alt="MKAI-QL-FIRE-5">
+      <div class="code">MKAI-QL-FIRE-5</div>
+      <div class="cl">GAHAR EFS.04</div>
+      <div class="cla">تدريبات الحريق</div>
+      <div class="tt">تدريب الإخلاء للفريق متسجل، والمرضى الجدد بيتشرح لهم مسار الخروج</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-FIRE-6.svg" alt="MKAI-QL-FIRE-6">
+      <div class="code">MKAI-QL-FIRE-6</div>
+      <div class="cl">GAHAR EFS.03</div>
+      <div class="cla">سلامة الحرائق والدخان</div>
+      <div class="tt">مفيش تخزين في الممرات أو عند أبواب الطوارئ</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — غرفة الكاميرات والسيرفرات / IT</div><div class="pg">صفحة 14 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/IT-1.svg" alt="MKAI-IT-1">
+      <div class="code">MKAI-IT-1</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">الدخول مقتصر على المصرّح لهم ومسجّل</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/IT-2.svg" alt="MKAI-IT-2">
+      <div class="code">MKAI-IT-2</div>
+      <div class="cl">GAHAR EFS.09</div>
+      <div class="cla">خطة الأمن</div>
+      <div class="tt">الكاميرات شغالة والتسجيل محفوظ</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/IT-3.svg" alt="MKAI-IT-3">
+      <div class="code">MKAI-IT-3</div>
+      <div class="cl">GAHAR IMT.12</div>
+      <div class="cla">النسخ الاحتياطي للبيانات</div>
+      <div class="tt">نسخ احتياطي للأنظمة الطبية آخر ٢٤ ساعة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/IT-4.svg" alt="MKAI-IT-4">
+      <div class="code">MKAI-IT-4</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">كلمات السر مش مكتوبة على ورق أو ملزوقة على الشاشات</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/IT-5.svg" alt="MKAI-IT-5">
+      <div class="code">MKAI-IT-5</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">مفيش أجهزة USB مجهولة أو أجهزة غير مسجّلة على الشبكة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/IT-6.svg" alt="MKAI-IT-6">
+      <div class="code">MKAI-IT-6</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">تبريد السيرفرات شغال والإنذار متصل</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-IT-1.svg" alt="MKAI-QL-IT-1">
+      <div class="code">MKAI-QL-IT-1</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">غرفة السيرفرات نظيفة وخالية من الأتربة ودورة الهوا متسجلة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-IT-2.svg" alt="MKAI-QL-IT-2">
+      <div class="code">MKAI-QL-IT-2</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">درجة حرارة ورطوبة غرفة السيرفرات متسجلة وإنذار الحرارة شغال</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-IT-3.svg" alt="MKAI-QL-IT-3">
+      <div class="code">MKAI-QL-IT-3</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">سجل الدخول لغرفة السيرفرات موجود: مين دخل وامتى، ومفيش دخول من غير تسجيل</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-IT-4.svg" alt="MKAI-QL-IT-4">
+      <div class="code">MKAI-QL-IT-4</div>
+      <div class="cl">GAHAR EFS.11</div>
+      <div class="cla">إدارة المرافق والخدمات</div>
+      <div class="tt">بطاريات UPS بتتفحص دوريًا ومتسجل زمن التشغيل الاحتياطي</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-IT-5.svg" alt="MKAI-QL-IT-5">
+      <div class="code">MKAI-QL-IT-5</div>
+      <div class="cl">GAHAR IMT.11</div>
+      <div class="cla">التعامل مع توقف الأنظمة</div>
+      <div class="tt">بلاغات أعطال الأنظمة بتتسجل بوقت الفتح والقفل ومين استلم</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-IT-6.svg" alt="MKAI-QL-IT-6">
+      <div class="code">MKAI-QL-IT-6</div>
+      <div class="cl">GAHAR IMT.12</div>
+      <div class="cla">النسخ الاحتياطي للبيانات</div>
+      <div class="tt">النسخ الاحتياطي للأنظمة بيتم وبيراجع، ومفيش حساب مشترك بين الموظفين</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section><section class="page">
+      <header><div class="brand">The Shield Ai — Hospitals</div><div class="ttl">باركودات نقاط التفتيش — سلامة سيبرانية في الأقسام</div><div class="pg">صفحة 15 من 15</div></header>
+      <div class="sub">القسم في الجولات الأربعة: أمنية · سلامة مهنية · صحية · جودة — 12 نقطة</div>
+      <div class="grid"><div class="card std">
+      <img src="qr/CYBER-1.svg" alt="MKAI-CYBER-1">
+      <div class="code">MKAI-CYBER-1</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">شاشات الحاسب بتقفل لوحدها عند تركها</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/CYBER-2.svg" alt="MKAI-CYBER-2">
+      <div class="code">MKAI-CYBER-2</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">مفيش كلمات سر مكتوبة أو مشتركة بين الزملاء</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/CYBER-3.svg" alt="MKAI-CYBER-3">
+      <div class="code">MKAI-CYBER-3</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">مفيش أجهزة تخزين شخصية موصولة بأجهزة المنشأة</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/CYBER-4.svg" alt="MKAI-CYBER-4">
+      <div class="code">MKAI-CYBER-4</div>
+      <div class="cl">GAHAR IMT.06</div>
+      <div class="cla">حماية السجلات من الفقد والتلاعب</div>
+      <div class="tt">تحديثات الأمان مطبقة على أجهزة القسم</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/CYBER-5.svg" alt="MKAI-CYBER-5">
+      <div class="code">MKAI-CYBER-5</div>
+      <div class="cl">GAHAR QPI.10</div>
+      <div class="cla">الإبلاغ عن الحوادث</div>
+      <div class="tt">أي رسالة مشبوهة (تصيّد) تم الإبلاغ عنها لـ IT</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card std">
+      <img src="qr/CYBER-6.svg" alt="MKAI-CYBER-6">
+      <div class="code">MKAI-CYBER-6</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">الوصول للسجلات الطبية محدود حسب الدور</div>
+      <div class="kd">أمن/سلامة/صحة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-CYBER-1.svg" alt="MKAI-QL-CYBER-1">
+      <div class="code">MKAI-QL-CYBER-1</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">أجهزة القسم بتتقفل تلقائيًا بعد دقيقة من غير استخدام</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-CYBER-2.svg" alt="MKAI-QL-CYBER-2">
+      <div class="code">MKAI-QL-CYBER-2</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">البيانات الطبية بتفتح على حساب صاحب الشغل بس، ومفيش كلمة سر مكتوبة على ورقة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-CYBER-3.svg" alt="MKAI-QL-CYBER-3">
+      <div class="code">MKAI-QL-CYBER-3</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">سجل الوصول للسجلات الطبية موجود: مين فتح ملف مين وامتى</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-CYBER-4.svg" alt="MKAI-QL-CYBER-4">
+      <div class="code">MKAI-QL-CYBER-4</div>
+      <div class="cl">GAHAR IMT.06</div>
+      <div class="cla">حماية السجلات من الفقد والتلاعب</div>
+      <div class="tt">الأجهزة الطبية المتصلة بالشبكة محدّثة، والتحديثات الأمنية متسجلة</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-CYBER-5.svg" alt="MKAI-QL-CYBER-5">
+      <div class="code">MKAI-QL-CYBER-5</div>
+      <div class="cl">GAHAR QPI.10</div>
+      <div class="cla">الإبلاغ عن الحوادث</div>
+      <div class="tt">شكاوى تسريب بيانات أو اتصال مشبوه بتتبلّغ وبتتسجل</div>
+      <div class="kd">جودة</div>
+    </div><div class="card ql">
+      <img src="qr/QL-CYBER-6.svg" alt="MKAI-QL-CYBER-6">
+      <div class="code">MKAI-QL-CYBER-6</div>
+      <div class="cl">GAHAR IMT.05</div>
+      <div class="cla">سرية وأمن البيانات</div>
+      <div class="tt">سياسة كلمات السر ومشاركة الحسابات معلّقة، ومفيش حساب مشترك على الجهاز</div>
+      <div class="kd">جودة</div>
+    </div></div>
+      <footer>© 2027 Mo Khalefa Ai · المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥ (GAHAR Handbook for Hospital Accreditation Standards, 2025 Edition)</footer>
+    </section>
+</body></html>

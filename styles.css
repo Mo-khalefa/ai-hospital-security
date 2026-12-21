@@ -428,6 +428,8 @@ textarea.input{resize:vertical;line-height:1.6}
 .t-safety{background:rgba(138,75,0,.14);color:var(--warn)}
 .t-health{background:rgba(18,153,127,.14);color:var(--accent)}
 .t-quality{background:rgba(201,162,39,.16);color:#8a6d10}
+.t-clause{background:rgba(13,111,121,.10);color:#0b5560;font-variant-numeric:tabular-nums}
+.clause-line{display:block;margin-top:6px;font-size:.78rem;color:var(--muted)}
 .t-high{background:rgba(179,38,30,.12);color:var(--danger)}
 [data-theme="dark"] .t-cyber{color:#8cc4f0}
 .point.high{border-inline-start:3px solid var(--danger)}
@@ -558,3 +560,23 @@ svg{shape-rendering:geometricPrecision}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
 #app{flex:1 1 auto;display:flex;flex-direction:column;width:100%}
 #app > .app-footer{margin-top:auto}
+
+.clause-btn{border:1px solid rgba(13,111,121,.35);background:transparent;color:#0b5560;border-radius:999px;padding:1px 8px;font-size:.72rem;margin-inline-start:6px;font-family:inherit}
+.clause-btn:hover{background:rgba(13,111,121,.08)}
+.capa-home{cursor:pointer}
+.capa.late{border-color:rgba(180,60,40,.45)}
+.capa-t{margin:6px 0 4px;line-height:1.6}
+.capa-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+.capa-stats{grid-template-columns:repeat(2,1fr)}
+.clause-inline{color:#0b5560}
+.warn-txt{color:var(--warn)}
+
+/* شريط التحديث */
+.updbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:8px;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#0b5560;color:#fff;font-size:.86rem}
+.upd-txt{flex:1;font-weight:600}
+.upd-go{background:#c9a227;color:#0b1b2b;border:0;border-radius:999px;padding:5px 14px;font-weight:700;font-family:inherit}
+.upd-later{background:transparent;color:#cfe3e6;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-family:inherit}
+body.has-upd{padding-top:52px}
+.demo-dev{margin:10px 0 4px;font-size:.85rem;color:var(--muted);direction:ltr;text-align:center}
+.lockbox.demo h2{font-size:1.05rem}
