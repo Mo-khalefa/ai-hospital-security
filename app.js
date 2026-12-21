@@ -255,7 +255,7 @@
   function render() {
     var r = parse();
     var meta = ROUTES[r.name] || ROUTES.home;
-    headerTitle.textContent = meta.title === "تأمين المنشآت الطبية" ? "The Shield Ai" : meta.title;
+    headerTitle.textContent = meta.title === "تأمين المنشآت الطبية" ? (window.BRAND ? BRAND.name : "The Shield Ai") : meta.title;
     if (headerSub) {
       var pr = MK.activeProfile(), hp = MK.activeHospital();
       headerSub.textContent = [hp && hp.name, pr && pr.name].filter(Boolean).join(" · ") || "الدرع";
@@ -274,7 +274,7 @@
     var ft = document.createElement("div");
     ft.className = "app-footer";
     ft.setAttribute("dir", "ltr");
-    ft.textContent = "© 2027 Mo Khalefa Ai";
+    ft.textContent = "© 2027 " + (window.BRAND ? BRAND.by : "Mo Khalefa Ai");
     app.appendChild(ft);
     if (MK.refreshProfileBtn) MK.refreshProfileBtn();
     updateBanners();
