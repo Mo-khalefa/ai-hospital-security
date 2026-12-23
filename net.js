@@ -26,10 +26,17 @@
     };
   }
 
+  /* ملف التحديث على الموقع الثابت. جوه التطبيق المسار النسبي بيوصل لأصل محلي
+     (appassets) ومفيش فيه version.json، فالرابط المطلق هو اللي بيشتغل على الجهاز. */
+  var UPDATE_URL = "https://mo-khalefa.github.io/ai-hospital-security/version.json";
+  function grab(url) {
+    return fetch(url, { cache: "no-store", mode: "cors" })
+      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); });
+  }
   MK.checkNet = function () {
     if (!window.fetch) return Promise.resolve(null);
-    return fetch("version.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+    return grab(UPDATE_URL + "?t=" + Date.now())
+      .catch(function () { return grab("version.json?t=" + Date.now()); })
       .then(function (d) {
         var v = parse(d);
         if (v) set(K_LAST, JSON.stringify(v));
@@ -76,7 +83,28 @@
     MK.checkNet().then(function (v) { if (v) MK.showUpdate(v); }).catch(function () { });
   };
 
+  /* فحص التحديث مش بس عند الفتح: كمان أول ما النت يرجع، وأول ما التطبيق يرجع للمقدمة.
+     فيه حد أدنى ساعة بين أي فحصين، والفشل ما بيعملش أي حاجة ولا بيوقف التطبيق. */
+  var K_CHECKED = "mkai.net.checkedAt";
+  var MIN_GAP = 60 * 60 * 1000;
+  function dueNow() {
+    var t = 0;
+    try { t = parseInt(get(K_CHECKED) || "0", 10) || 0; } catch (e) { t = 0; }
+    return (Date.now() - t) >= MIN_GAP;
+  }
+  function quietCheck() {
+    if (!navigator.onLine) return;
+    if (!dueNow()) return;
+    try { set(K_CHECKED, String(Date.now())); } catch (e) { }
+    MK.netInit();
+  }
+  MK.netQuietCheck = quietCheck;
+
   window.addEventListener("load", function () {
-    setTimeout(function () { try { MK.netInit(); } catch (e) { } }, 1200);
+    setTimeout(function () { try { MK.netInit(); try { set(K_CHECKED, String(Date.now())); } catch (e) { } } catch (e) { } }, 1200);
+  });
+  window.addEventListener("online", function () { setTimeout(quietCheck, 800); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") setTimeout(quietCheck, 600);
   });
 })();

@@ -428,6 +428,7 @@ textarea.input{resize:vertical;line-height:1.6}
 .t-safety{background:rgba(138,75,0,.14);color:var(--warn)}
 .t-health{background:rgba(18,153,127,.14);color:var(--accent)}
 .t-quality{background:rgba(201,162,39,.16);color:#8a6d10}
+.t-ic{background:rgba(190,24,93,.14);color:#a3135a}
 .t-clause{background:rgba(13,111,121,.10);color:#0b5560;font-variant-numeric:tabular-nums}
 .clause-line{display:block;margin-top:6px;font-size:.78rem;color:var(--muted)}
 .t-high{background:rgba(179,38,30,.12);color:var(--danger)}

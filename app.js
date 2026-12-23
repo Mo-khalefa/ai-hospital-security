@@ -185,19 +185,22 @@
   /* ---------- الأقسام والنقاط ---------- */
   /* set: "std" (أمن/سلامة/سيبراني) أو "quality" (جولة جودة) */
   MK.roundSet = function () {
-    return (state.current && state.current.type === "quality") ? "quality" : "std";
+    var t = state.current && state.current.type;
+    if (t === "quality" || t === "ic") return t;
+    return "std";
   };
   MK.allDepts = function (set) {
     var q = set === "quality";
-    var custom = q ? [] : (state.customDepts || []).map(function (d) {
+    var ic = set === "ic";
+    var custom = (q || ic) ? [] : (state.customDepts || []).map(function (d) {
       return { id: d.id, name: d.name, icon: d.icon || "list", custom: true, points: [] };
     });
-    var base = (q ? QUALITY_DEPARTMENTS : DEPARTMENTS).map(function (d) {
+    var base = (q ? QUALITY_DEPARTMENTS : ic ? IC_DEPARTMENTS : DEPARTMENTS).map(function (d) {
       return { id: d.id, name: d.name, icon: d.icon, points: d.points.slice() };
     });
     var depts = base.concat(custom);
     (state.customPoints || []).forEach(function (p) {
-      if (!!p.q !== q) return;
+      if (q || ic || !!p.q) return;
       var d = depts.filter(function (x) { return x.id === p.dept; })[0];
       if (d) d.points = d.points.concat([{ id: p.id, t: p.t, type: p.type, high: !!p.high, custom: true }]);
     });
@@ -206,7 +209,7 @@
   MK.visibleDepts = function (set) {
     var hidD = state.settings.hiddenDepts || [];
     var hidP = state.settings.hiddenPoints || [];
-    var pre = set === "quality" ? "q:" : "";
+    var pre = set === "quality" ? "q:" : set === "ic" ? "ic:" : "";
     return MK.allDepts(set).map(function (d) {
       return {
         id: d.id, name: d.name, icon: d.icon, custom: !!d.custom,
@@ -245,7 +248,7 @@
   MK.pointByCode = function (code) {
     var c = String(code || "").trim().toUpperCase().replace(/\s+/g, "");
     if (c.indexOf("MKAI-") === 0) c = c.slice(5);
-    var sets = [MK.allPoints("std"), MK.allPoints("quality")];
+    var sets = [MK.allPoints("std"), MK.allPoints("quality"), MK.allPoints("ic")];
     for (var s2 = 0; s2 < sets.length; s2++) {
       var all = sets[s2];
       for (var i = 0; i < all.length; i++) {
@@ -278,7 +281,17 @@
     deck: { title: "العرض الأصلي", back: "settings" },
     multi: { title: "التشغيل في أكتر من مستشفى", back: "settings" },
     login: { title: "تسجيل الدخول", back: "multi" },
-    training: { title: "تدريب", nav: "training" }
+    training: { title: "التعليم والتدريب", nav: "training" },
+    eduLessons: { title: "مكتبة الدروس", back: "training" },
+    eduLesson: { title: "درس", back: "eduLessons" },
+    eduStaff: { title: "فريق التدريب", back: "training" },
+    eduSession: { title: "جلسة تدريب", back: "training" },
+    eduRecords: { title: "سجلات الفريق", back: "training" },
+    eduRecord: { title: "سجل فرد", back: "eduRecords" },
+    eduComp: { title: "تقييم الكفاءات", back: "training" },
+    eduOrient: { title: "توجيه الموظف الجديد", back: "training" },
+    eduPlan: { title: "الخطة السنوية", back: "training" },
+    eduReport: { title: "تقارير الاعتماد", back: "training" }
   };
 
   MK.go = function (route) {
@@ -711,7 +724,7 @@
       '<div class="big-grid two">' +
       bigBtn("incidents", "alert", "تسجيل حادث", "حادث أو ملاحظة خطر وبلاغ جاهز.") +
       bigBtn("actions", "shield", "إجراءات سريعة", "أول دقيقة مع كل نوع خطر.") +
-      bigBtn("training", "book", "تدريب", "١٠ أسئلة ونتيجة محفوظة.") +
+      bigBtn("training", "book", "التعليم والتدريب", "دروس وجلسات وكفاءات وسجلات الفريق.") +
       bigBtn("settings", "gear", "الإعدادات", "المواعيد والأقسام والنقاط.") +
       "</div>" +
       '<div class="quick-links">' +
@@ -900,7 +913,8 @@
             ? "بند جهار: <b>" + MK.esc(MK.clauseOf(p)) + "</b>" + (window.GAHAR_AR && GAHAR_AR[MK.clauseOf(p)] ? " — " + MK.esc(GAHAR_AR[MK.clauseOf(p)]) : "") +
               '<br><small>المرجع: دليل جهار لمعايير اعتماد المستشفيات — إصدار ٢٠٢٥</small>'
             : "لسه مش مربوط ببند جهار — اربطه من الإعدادات") + "</span></div>"
-        : '<p class="muted">النقطة دي مضافة منك — استخدم الكود: <b class="code-inline">' + p.code + "</b></p>") +
+        : '<div class="qr-box">' + (MK.qrSvg(p.code, 180) || "") + '<span class="code">' + p.code + "</span>" +
+          '<span class="clause-line">النقطة دي مضافة منك — اطبع الكود ده والصقه على المكان.</span></div>') +
       '<button class="btn btn-primary btn-block" id="scanBtn" type="button">' + MK.ico("scan") + " امسح الكود بالكاميرا</button>" +
       '<div class="or">أو اكتب الكود</div>' +
       '<div class="code-row"><input id="codeInput" class="input" type="text" autocomplete="off" placeholder="MKAI-XX"><button class="btn btn-ghost2" id="codeOk" type="button">تأكيد</button></div>' +
@@ -1173,12 +1187,28 @@
     health: { label: "جولة صحية", short: "صحية", icon: "heart", sub: "مرور على النظافة والتعقيم وسلامة المريض" },
     security: { label: "جولة أمنية", short: "أمنية", icon: "shield", sub: "الأبواب والكاميرات والتحكم في الدخول" },
     safety: { label: "جولة سلامة مهنية", short: "سلامة مهنية", icon: "mask", sub: "مخاطر العمل والأجهزة والمواد والوقاية" },
-    quality: { label: "جولة جودة", short: "جودة", icon: "check", sub: "مكافحة العدوى وسلامة المريض والتوثيق والأدوية ورضا المرضى" }
+    quality: { label: "جولة جودة", short: "جودة", icon: "check", sub: "سلامة المريض والتوثيق والأدوية ورضا المرضى" },
+    ic: { label: "جولة مكافحة العدوى", short: "مكافحة العدوى", icon: "mask", sub: "نظافة الأيدي والتطهير والتعقيم والعزل والنفايات والترصد" }
   };
   MK.ROUND_TYPES = ROUND_TYPES;
   MK.roundType = function (r) {
     var k = (r && r.type) || "security";
     return { key: k, meta: ROUND_TYPES[k] || ROUND_TYPES.security };
+  };
+
+  /* ---------- توليد كود QR لأي نقطة (حتى المضافة من المستخدم) ---------- */
+  MK.qrSvg = function (code, px) {
+    try {
+      if (typeof qrcode !== "function") return "";
+      var q = qrcode(0, "M");
+      q.addData(String(code));
+      q.make();
+      var n = q.getModuleCount(), d = "", r, c;
+      for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (q.isDark(r, c)) d += "M" + c + "," + r + "h1v1h-1z";
+      var size = px || 180;
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges">' +
+        '<rect width="' + n + '" height="' + n + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+    } catch (e) { return ""; }
   };
 
   /* ---------- بلاغ جاهز ---------- */

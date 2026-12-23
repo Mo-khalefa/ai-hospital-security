@@ -324,7 +324,7 @@
     var deptSet = settingsDeptSet;
     var deptRows = MK.allDepts(deptSet).map(function (d) {
       var hiddenCount = d.points.filter(function (p) { return hidP.indexOf(p.id) >= 0; }).length;
-      var off = hidD.indexOf((deptSet === "quality" ? "q:" : "") + d.id) >= 0;
+      var off = hidD.indexOf((deptSet === "quality" ? "q:" : deptSet === "ic" ? "ic:" : "") + d.id) >= 0;
       return '<button class="dept-row static' + (off ? " off" : "") + '" type="button" data-dept="' + d.id + '">' +
         '<span class="dept-ico">' + ico(d.icon) + "</span>" +
         '<span class="dept-txt"><b>' + esc(d.name) + "</b><small>" +
@@ -345,10 +345,12 @@
       '<div class="chips-row" id="deptSetChips">' +
       '<button class="chip-btn' + (deptSet === "std" ? " on" : "") + '" type="button" data-dset="std">جولات الأمن والسلامة</button>' +
       '<button class="chip-btn' + (deptSet === "quality" ? " on" : "") + '" type="button" data-dset="quality">جولة الجودة</button>' +
+      '<button class="chip-btn' + (deptSet === "ic" ? " on" : "") + '" type="button" data-dset="ic">جولة مكافحة العدوى</button>' +
       "</div>" +
       '<p class="muted">اختار القسم عشان تخفي أو تضيف نقاط. أي حاجة مش موجودة في مستشفاك تخفيها.</p>' +
       '<div class="dept-list">' + deptRows + "</div>" +
-      (deptSet === "quality" ? "" : '<button class="btn btn-ghost2 btn-block" id="addDept" type="button">' + ico("plus") + " ضيف قسم</button>") + "</div>" +
+      (deptSet === "std" ? '<button class="btn btn-ghost2 btn-block" id="addDept" type="button">' + ico("plus") + " ضيف قسم</button>" : "") +
+      '<button class="btn btn-ghost2 btn-block" id="myCodes" type="button">' + ico("qr") + " أكواد أقسامي ونقاطي</button>" + "</div>" +
 
       '<div class="card"><h3>' + ico("clock") + " مواعيد الجولات</h3>" +
       '<p class="muted">التطبيق ينبّهك إن في جولة مستحقة في المواعيد دي.</p>' + times +
@@ -463,6 +465,9 @@
     root.querySelectorAll("[data-dept]").forEach(function (b) {
       b.onclick = function () { deptSheet(b.dataset.dept, deptSet); };
     });
+    var myCodesBtn = root.querySelector("#myCodes");
+    if (myCodesBtn) myCodesBtn.onclick = function () { myCodesSheet(); };
+
     var addDeptBtn = root.querySelector("#addDept");
     if (addDeptBtn) addDeptBtn.onclick = function () {
       var body = MK.sheet("قسم جديد",
@@ -560,6 +565,40 @@
     };
   };
 
+  /* أكواد الأقسام والنقاط المضافة من المستخدم */
+  function myCodesSheet() {
+    var mine = MK.allDepts("std").filter(function (d) {
+      return d.custom || (d.points || []).some(function (p) { return p.custom; });
+    });
+    if (!mine.length) {
+      MK.sheet("أكواد أقسامي", '<p class="muted">لسه مفيش أقسام أو نقاط مضافة منك. ضيف قسم أو نقطة الأول، وبعدها الأكواد بتتولّد هنا.</p>');
+      return;
+    }
+    var rows = mine.map(function (d) {
+      var pts = d.points.filter(function (p) { return p.custom; });
+      if (!pts.length) return "";
+      return '<p class="subhead">' + esc(d.name) + "</p>" + pts.map(function (p) {
+        var code = "MKAI-" + String(p.id).toUpperCase();
+        return '<div class="card" style="margin-bottom:10px;text-align:center">' +
+          '<div style="display:flex;justify-content:center">' + (MK.qrSvg(code, 170) || "") + "</div>" +
+          '<div class="code">' + code + "</div>" +
+          '<div class="muted">' + esc(p.t) + "</div></div>";
+      }).join("");
+    }).join("");
+    var body = MK.sheet("أكواد أقسامي",
+      '<p class="muted">الأكواد دي بتتولّد جوّه التطبيق لنقاطك انت. اطبعها والصقها في مكانها.</p>' +
+      rows +
+      '<button class="btn btn-primary btn-block" id="saveMyCodes" type="button">احفظها كملف للطباعة</button>');
+    body.querySelector("#saveMyCodes").onclick = function () {
+      var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>أكواد أقسامي</title>' +
+        '<style>body{font-family:Cairo,system-ui,sans-serif;padding:16px;text-align:center}' +
+        '.card{border:1px solid #d5dee6;border-radius:8px;padding:10px;margin:0 0 10px;display:inline-block;width:44%}' +
+        '.code{font-weight:800;direction:ltr;font-size:12px;margin-top:6px}</style></head><body>' +
+        '<h2>The Shield Ai — أكواد أقسامي</h2>' + rows + '<p>© Mo Khalefa Ai 2027</p></body></html>';
+      MK.download("TheShieldAi-my-codes.html", html);
+    };
+  }
+
   /* شيت إدارة نقاط القسم */
   function deptSheet(deptId, set) {
     var s = state.settings;
@@ -567,7 +606,7 @@
     var d = MK.allDepts(set).filter(function (x) { return x.id === deptId; })[0];
     if (!d) return;
     var hidD = s.hiddenDepts || [], hidP = s.hiddenPoints || [];
-    var deptKey = (q ? "q:" : "") + deptId;
+    var deptKey = (set === "quality" ? "q:" : set === "ic" ? "ic:" : "") + deptId;
     var body = MK.sheet(d.name, '<div id="ptList"></div>');
 
     function renderList() {
@@ -587,7 +626,7 @@
       body.querySelector("#ptList").innerHTML =
         (off ? '<p class="warn">القسم مخفي بالكامل.</p>' : "") +
         rows +
-        '<button class="btn btn-ghost2 btn-block" id="addPt" type="button">' + ico("plus") + " ضيف نقطة للقسم</button>" +
+        (set === "ic" ? "" : '<button class="btn btn-ghost2 btn-block" id="addPt" type="button">' + ico("plus") + " ضيف نقطة للقسم</button>") +
         '<button class="btn btn-text btn-block" id="toggleDept" type="button">' + (off ? "إظهار القسم كله" : "إخفاء القسم كله") + "</button>" +
         (d.custom ? '<button class="btn btn-text danger btn-block" id="delDept" type="button">حذف القسم</button>' : "");
 
@@ -640,7 +679,8 @@
         state.customPoints = state.customPoints.filter(function (x) { return x.dept !== d.id; });
         MK.save(); MK.closeSheet(); MK.render();
       };
-      body.querySelector("#addPt").onclick = function () { addPointForm(); };
+      var ap = body.querySelector("#addPt");
+      if (ap) ap.onclick = function () { addPointForm(); };
     }
 
     function addPointForm() {
