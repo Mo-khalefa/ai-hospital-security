@@ -430,6 +430,7 @@
       };
     };
   }
+  MK.profileSheet = profileSheet;
 
   /* ---------- شريط سفلي ---------- */
   navBar.innerHTML = [

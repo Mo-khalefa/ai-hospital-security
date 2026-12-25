@@ -350,7 +350,9 @@
       '<p class="muted">اختار القسم عشان تخفي أو تضيف نقاط. أي حاجة مش موجودة في مستشفاك تخفيها.</p>' +
       '<div class="dept-list">' + deptRows + "</div>" +
       (deptSet === "std" ? '<button class="btn btn-ghost2 btn-block" id="addDept" type="button">' + ico("plus") + " ضيف قسم</button>" : "") +
-      '<button class="btn btn-ghost2 btn-block" id="myCodes" type="button">' + ico("qr") + " أكواد أقسامي ونقاطي</button>" + "</div>" +
+      '<button class="btn btn-ghost2 btn-block" id="myCodes" type="button">' + ico("qr") + " أكواد أقسامي ونقاطي</button>" +
+      '<button class="btn btn-ghost2 btn-block" id="qrPrintAll" type="button">' + ico("qr") + " أكواد كل النقاط — ورقة جاهزة للطباعة</button>" +
+      '<p class="tiny-note">ورقة A4 فيها كود QR لكل نقطة تفتيش، تتطبع وتتعلّق في القسم.</p>' + "</div>" +
 
       '<div class="card"><h3>' + ico("clock") + " مواعيد الجولات</h3>" +
       '<p class="muted">التطبيق ينبّهك إن في جولة مستحقة في المواعيد دي.</p>' + times +
@@ -467,6 +469,11 @@
     });
     var myCodesBtn = root.querySelector("#myCodes");
     if (myCodesBtn) myCodesBtn.onclick = function () { myCodesSheet(); };
+    var qrPrintBtn = root.querySelector("#qrPrintAll");
+    if (qrPrintBtn) qrPrintBtn.onclick = function () {
+      var w = window.open("qr-print-all.html", "_blank");
+      if (!w) location.href = "qr-print-all.html";
+    };
 
     var addDeptBtn = root.querySelector("#addDept");
     if (addDeptBtn) addDeptBtn.onclick = function () {
