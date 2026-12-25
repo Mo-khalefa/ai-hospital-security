@@ -928,10 +928,14 @@
       if (e.key === "Enter") verify(body.querySelector("#codeInput").value);
     });
     body.querySelector("#scanBtn").onclick = function () {
-      if (window.AndroidBridge && AndroidBridge.captureQrPhoto) {
-        try { AndroidBridge.captureQrPhoto(); return; } catch (e) { }
-      }
-      startScan(body);
+      MK.askCamera(function (ok) {
+        if (!ok) {
+          scanFallback(body, "إذن الكاميرا مقفول للتطبيق ده. افتح الإعدادات واسمح بالكاميرا، أو اكتب الكود تحت.");
+          return;
+        }
+        if (canScanInline()) startScan(body, function () { nativeQrScan(body); });
+        else nativeQrScan(body);
+      });
     };
     var undo = body.querySelector("#undoPoint");
     if (undo) undo.onclick = function () {
@@ -960,6 +964,62 @@
   /* ---------- ماسح الكود ---------- */
   var scanStream = null, scanTimer = null;
   var scanToken = 0;
+
+  /* الكاميرا جوه التطبيق متاحة؟ (WebView بعد ما barcode-polyfill يتحمّل) */
+  function canScanInline() {
+    return !!window.BarcodeDetector && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+
+  /* نطلب إذن الكاميرا وقت الاستخدام بس، وبعدها نختار المسار */
+  MK.askCamera = function (cb) {
+    if (window.AndroidBridge && AndroidBridge.requestCamera) {
+      MK._camCb = cb;
+      try { AndroidBridge.requestCamera(); return; } catch (e) { }
+    }
+    cb(true);
+  };
+  MK.onCameraPermission = function (ok) {
+    var cb = MK._camCb;
+    MK._camCb = null;
+    if (cb) cb(!!ok);
+  };
+
+  /* رسالة إذن مقفول + زرار يفتح إعدادات التطبيق */
+  MK.permissionHelp = function (title, msg) {
+    var extra = (window.AndroidBridge && AndroidBridge.openAppSettings)
+      ? '<button class="btn btn-primary btn-block" id="permSet" type="button">افتح إعدادات التطبيق</button>' : "";
+    var body = MK.sheet(title, '<p class="muted">' + MK.esc(msg) + "</p>" + extra +
+      '<p class="tiny-note">من الإعدادات: الأذونات ← الكاميرا / المايك ← اسمح، وبعدها جرّب تاني.</p>');
+    var btn = body.querySelector("#permSet");
+    if (btn) btn.onclick = function () { try { AndroidBridge.openAppSettings(); } catch (e) { } };
+  };
+
+  /* بديل المسح: صورة من الجهاز + زرار الإعدادات */
+  function scanFallback(body, msg) {
+    var slot = body && body.querySelector ? body.querySelector("#scanSlot") : null;
+    if (!slot) { MK.toast(msg); return; }
+    slot.innerHTML = '<p class="warn">' + MK.esc(msg) + "</p>" +
+      '<input id="qrFile" class="input" type="file" accept="image/*" capture="environment">' +
+      (window.AndroidBridge && AndroidBridge.openAppSettings
+        ? '<button class="btn btn-ghost2 btn-block" id="qrSettings" type="button">افتح إعدادات التطبيق</button>' : "");
+    var qf = slot.querySelector("#qrFile");
+    qf.onchange = function () {
+      var f = qf.files && qf.files[0];
+      if (!f) return;
+      decodeQrImage(URL.createObjectURL(f));
+    };
+    var sb = slot.querySelector("#qrSettings");
+    if (sb) sb.onclick = function () { try { AndroidBridge.openAppSettings(); } catch (e) { } };
+  }
+
+  /* تطبيق كاميرا الموبايل (مسار أندرويد الأصلي) */
+  function nativeQrScan(body) {
+    if (window.AndroidBridge && AndroidBridge.captureQrPhoto) {
+      MK._scanBody = body;
+      try { AndroidBridge.captureQrPhoto(); return; } catch (e) { }
+    }
+    scanFallback(body, "الكاميرا مش متاحة هنا — اختار صورة الكود أو اكتبه تحت.");
+  }
   /* كود النقطة من صورة كاميرا (أندرويد أو المتصفح) */
   function decodeQrImage(src) {
     var img = new Image();
@@ -973,30 +1033,33 @@
         var data = cx.getImageData(0, 0, cv.width, cv.height);
         var found = window.jsQR ? jsQR(data.data, data.width, data.height) : null;
         if (found && found.data) { MK._verifyCode && MK._verifyCode(found.data); }
-        else { MK.toast("مش لاقي كود واضح في الصورة — اكتب الكود القصير"); }
-      } catch (e) { MK.toast("مش لاقي كود واضح في الصورة — اكتب الكود القصير"); }
+        else {
+          MK.toast("مش لاقي كود واضح في الصورة — قرّب الكاميرا من الكود وجرّب تاني");
+          scanFallback(MK._scanBody, "الصورة مش واضحة. جرّب تصوّر الكود تاني من قريب، أو اكتبه تحت.");
+        }
+      } catch (e) {
+        MK.toast("مش لاقي كود واضح في الصورة — قرّب الكاميرا من الكود وجرّب تاني");
+        scanFallback(MK._scanBody, "الصورة مش واضحة. جرّب تصوّر الكود تاني من قريب، أو اكتبه تحت.");
+      }
     };
     img.onerror = function () { MK.toast("مش قادر أقرأ الصورة — اكتب الكود القصير"); };
     img.src = src;
   }
   MK.onQrPhoto = function (path) {
-    if (!path) { MK.toast("مش قادر أفتح الكاميرا — اكتب الكود القصير"); return; }
+    if (!path) {
+      MK.toast("كاميرا الموبايل مافتحتش — جرّب «اختار صورة الكود» أو اكتبه تحت");
+      scanFallback(MK._scanBody, "كاميرا الموبايل مافتحتش. اختار صورة الكود من الجهاز، أو اكتب الكود تحت، أو اسمح بالكاميرا من إعدادات التطبيق.");
+      return;
+    }
     decodeQrImage(path);
   };
 
-  function startScan(body) {
+  function startScan(body, onFail) {
     var slot = body.querySelector("#scanSlot");
     if (!slot) return;
-    if (!("BarcodeDetector" in window) || !navigator.mediaDevices) {
-      slot.innerHTML = '<p class="warn">المسح المباشر مش متاح في المتصفح ده. صوّر الكود بالكاميرا أو اكتبه تحت.</p>' +
-        '<input id="qrFile" class="input" type="file" accept="image/*" capture="environment">';
-      var qf = slot.querySelector("#qrFile");
-      qf.onchange = function () {
-        var f = qf.files && qf.files[0];
-        if (!f) return;
-        var u = URL.createObjectURL(f);
-        decodeQrImage(u);
-      };
+    if (!canScanInline()) {
+      if (onFail) { onFail(); return; }
+      scanFallback(body, "المسح المباشر مش متاح في المتصفح ده. صوّر الكود بالكاميرا أو اكتبه تحت.");
       return;
     }
     var token = ++scanToken;
@@ -1028,12 +1091,20 @@
         try { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e2) { } }); } catch (e3) { }
         scanStream = null;
         if (token === scanToken && slot.isConnected) {
-          slot.innerHTML = '<p class="warn">مش قادر أشغّل الكاميرا — اكتب الكود القصير بدل المسح.</p>';
+          if (onFail) onFail();
+          else scanFallback(body, "مش قادر أشغّل الكاميرا — اختار صورة الكود أو اكتبه تحت.");
         }
       }
-    }).catch(function () {
+    }).catch(function (err) {
       if (token !== scanToken) return;
-      slot.innerHTML = '<p class="warn">مش قادر أفتح الكاميرا — اكتب الكود القصير بدل المسح، أو فعّل إذن الكاميرا من إعدادات الموبايل.</p>';
+      var denied = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
+      if (denied) {
+        MK.permissionHelp("إذن الكاميرا", "التطبيق محتاج إذن الكاميرا عشان يمسح كود النقطة. من الإعدادات اسمح بالكاميرا وجرّب تاني.");
+      }
+      if (onFail) onFail();
+      else scanFallback(body, denied
+        ? "إذن الكاميرا مقفول — افتح الإعدادات واسمح بالكاميرا، أو اختار صورة الكود."
+        : "مش قادر أفتح الكاميرا — اختار صورة الكود أو اكتبه تحت.");
     });
     slot.querySelector("#scanStop").onclick = function () {
       MK.stopScan();
@@ -1362,6 +1433,7 @@
     MK.onRecordStarted = function (ok) {
       if (!ok) {
         MK.toast("مش قادر أفتح المايك — الحادث بيتحفظ من غير ملاحظة صوتية");
+        MK.permissionHelp("إذن المايك", "التطبيق محتاج إذن المايك عشان تسجّل ملاحظة صوتية. من الإعدادات اسمح بالمايك وجرّب تاني — أو كمّل الحادث من غير تسجيل.");
         return;
       }
       nativeRec = true;
@@ -1404,7 +1476,11 @@
       photoInput.click();
     };
     MK.onPhoto = function (path) {
-      if (!path) { MK.toast("مش قادر أفتح الكاميرا — جرّب «اختار صورة» أو كمّل من غير صورة"); return; }
+      if (!path) {
+        MK.toast("كاميرا الموبايل مافتحتش — اختار صورة من الجهاز أو كمّل من غير صورة");
+        try { photoInput.click(); } catch (e) { }
+        return;
+      }
       fetch(path).then(function (r) { return r.blob(); }).then(function (b) {
         if (!b || !b.size) { MK.toast("الصورة فاضية — جرّب تاني"); return; }
         setPhoto(b);
